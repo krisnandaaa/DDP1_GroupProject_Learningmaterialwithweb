@@ -1,0 +1,162 @@
+from dataclasses import dataclass
+from pathlib import Path
+import re
+from django.conf import settings
+from django.core.exceptions import ValidationError
+import pymupdf
+
+
+QUESTION_START_RE = re.compile(
+    r'^(?:(?:No\.?|Soal|Question)\s*)?(\d{1,2})\s*[.)]\s+(.+)$',
+    re.IGNORECASE,
+)
+MCQ_OPTION_RE = re.compile(r'^([A-Ea-e])[.)]\s+(.+)$')
+
+
+@dataclass
+class ExtractedPDFResult:
+    raw_text: str
+    page_count: int
+    questions: list[dict]
+    raw_bytes: bytes
+
+
+def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
+    """
+    Strictly validate an uploaded PDF file (extension, size, magic header, PyMuPDF structure)
+    and extract candidate exam questions for administrator review.
+    """
+    if uploaded_file is None:
+        raise ValidationError('Please select a PDF file to upload.')
+
+    suffix = Path(uploaded_file.name or '').suffix.lower()
+    if suffix != '.pdf':
+        raise ValidationError('Invalid file extension. Only .pdf files are permitted.')
+
+    max_bytes = getattr(settings, 'MAX_PDF_UPLOAD_BYTES', 15 * 1024 * 1024)
+    if uploaded_file.size <= 0:
+        raise ValidationError('The uploaded PDF file is empty.')
+    if uploaded_file.size > max_bytes:
+        max_mb = max_bytes // (1024 * 1024)
+        raise ValidationError(f'PDF file exceeds maximum allowed size of {max_mb} MB.')
+
+    # Read bytes from file object and rewind cleanly
+    uploaded_file.seek(0)
+    raw_bytes = uploaded_file.read()
+    uploaded_file.seek(0)
+
+    if len(raw_bytes) > max_bytes:
+        raise ValidationError('Uploaded PDF exceeds the maximum allowed byte size.')
+
+    # Verify PDF magic bytes rather than trusting client-supplied Content-Type
+    if not raw_bytes.lstrip().startswith(b'%PDF-'):
+        raise ValidationError('File content does not match a valid PDF signature (%PDF-).')
+
+    try:
+        doc = pymupdf.open(stream=raw_bytes, filetype='pdf')
+    except Exception as exc:
+        raise ValidationError('Could not parse PDF file. Ensure it is a valid, uncorrupted PDF.') from exc
+
+    try:
+        page_count = doc.page_count
+        if page_count == 0:
+            raise ValidationError('The uploaded PDF contains zero pages.')
+
+        pages_text = []
+        for idx in range(page_count):
+            page = doc.load_page(idx)
+            text = page.get_text('text') or ''
+            if text.strip():
+                pages_text.append(text.strip())
+    finally:
+        doc.close()
+
+    full_text = '\n\n'.join(pages_text).strip()
+    if not full_text:
+        raise ValidationError(
+            'No selectable text was found in this PDF (it may be a scanned image PDF). '
+            'You can still create questions manually.'
+        )
+
+    parsed_questions = split_text_into_candidate_questions(full_text)
+    return ExtractedPDFResult(
+        raw_text=full_text,
+        page_count=page_count,
+        questions=parsed_questions,
+        raw_bytes=raw_bytes,
+    )
+
+
+def split_text_into_candidate_questions(raw_text: str) -> list[dict]:
+    """
+    Parse numbered exam text into editable draft question dicts.
+    """
+    lines = [line.rstrip() for line in raw_text.splitlines()]
+    items: list[dict] = []
+    current: dict | None = None
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if current and current['prompt']:
+                current['prompt'] += '\n'
+            continue
+
+        q_match = QUESTION_START_RE.match(stripped)
+        if q_match:
+            if current is not None:
+                _finalize_candidate(current)
+                items.append(current)
+            q_num = int(q_match.group(1))
+            q_body = q_match.group(2).strip()
+            current = {
+                'number': q_num,
+                'prompt': q_body,
+                'options': [],
+                'question_type': 'ESSAY',
+                'difficulty': 'MEDIUM',
+                'answer_key': '',
+                'latex_expression': '',
+            }
+            continue
+
+        if current is not None:
+            opt_match = MCQ_OPTION_RE.match(stripped)
+            if opt_match:
+                current['options'].append(
+                    {'label': opt_match.group(1).upper(), 'text': opt_match.group(2).strip()}
+                )
+            else:
+                if current['options']:
+                    # Continuation of the last option
+                    current['options'][-1]['text'] += ' ' + stripped
+                else:
+                    if current['prompt'] and not current['prompt'].endswith('\n'):
+                        current['prompt'] += '\n'
+                    current['prompt'] += stripped
+
+    if current is not None:
+        _finalize_candidate(current)
+        items.append(current)
+
+    # Fallback: if no numbered pattern matched, put entire text as 1 editable draft item
+    if not items and raw_text.strip():
+        items.append(
+            {
+                'number': 1,
+                'prompt': raw_text.strip(),
+                'options': [],
+                'question_type': 'ESSAY',
+                'difficulty': 'MEDIUM',
+                'answer_key': '',
+                'latex_expression': '',
+            }
+        )
+
+    return items
+
+
+def _finalize_candidate(item: dict) -> None:
+    item['prompt'] = item['prompt'].strip()
+    if len(item['options']) >= 2:
+        item['question_type'] = 'MCQ'

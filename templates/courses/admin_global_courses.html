@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <p class="text-sm text-slate-600">Administrator catalog of official courses used by the centralized Question Bank.</p>
+    <a href="{% url 'courses:global_create' %}" class="ah-btn-primary">New Global Course</a>
+  </div>
+
+  <div class="ah-card overflow-hidden">
+    {% if courses %}
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-3">Code</th>
+              <th class="px-5 py-3">Course Name</th>
+              <th class="px-5 py-3">Department</th>
+              <th class="px-5 py-3">Credits</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            {% for course in courses %}
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-3.5 font-semibold text-brand-700">{{ course.code }}</td>
+                <td class="px-5 py-3.5 font-medium text-slate-900">{{ course.name }}</td>
+                <td class="px-5 py-3.5 text-slate-600">{{ course.department|default:"—" }}</td>
+                <td class="px-5 py-3.5 tabular-nums text-slate-600">{{ course.default_credits }} SKS</td>
+                <td class="px-5 py-3.5">
+                  <span class="ah-badge {% if course.is_active %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                    {% if course.is_active %}Active{% else %}Inactive{% endif %}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-right space-x-3">
+                  <a href="{% url 'courses:global_update' course.pk %}" class="text-xs font-medium text-brand-700 hover:text-brand-800">Edit</a>
+                  <form method="post" action="{% url 'courses:global_delete' course.pk %}" class="inline"
+                        onsubmit="return confirm('Delete this global course? Associated exam collections will also be deleted.');">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs font-medium text-red-600 hover:text-red-700">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-10 text-center">
+        <p class="text-sm font-medium text-slate-700">No global courses created yet.</p>
+        <div class="mt-4">
+          <a href="{% url 'courses:global_create' %}" class="ah-btn-primary">Create First Course</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

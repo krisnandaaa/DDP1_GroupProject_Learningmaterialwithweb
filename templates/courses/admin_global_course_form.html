@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="ah-card p-6">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.code.id_for_label }}" class="ah-label">Course Code</label>
+          {{ form.code }}
+          {% if form.code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.code.errors|striptags }}</p>{% endif %}
+        </div>
+        <div class="sm:col-span-2">
+          <label for="{{ form.name.id_for_label }}" class="ah-label">Course Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}<p class="mt-1 text-xs text-red-600">{{ form.name.errors|striptags }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.department.id_for_label }}" class="ah-label">Faculty / Department</label>
+          {{ form.department }}
+        </div>
+        <div>
+          <label for="{{ form.default_credits.id_for_label }}" class="ah-label">Default Credits (SKS)</label>
+          {{ form.default_credits }}
+        </div>
+      </div>
+
+      <div>
+        <label for="{{ form.description.id_for_label }}" class="ah-label">Description</label>
+        {{ form.description }}
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+        {{ form.is_active }}
+        <span>Published in catalog</span>
+      </label>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <a href="{% url 'courses:global_manage' %}" class="ah-btn-secondary">Cancel</a>
+        <button type="submit" class="ah-btn-primary">
+          {% if is_edit %}Save Changes{% else %}Create Global Course{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

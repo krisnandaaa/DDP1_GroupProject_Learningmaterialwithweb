@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'question_bank:index' %}" class="hover:text-slate-800">Question Bank</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">{{ course.code }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Course header + Collections strip -->
+  <div class="ah-card p-5 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">{{ course.code }}</span>
+          {% if course.department %}<span class="text-xs text-slate-500">{{ course.department }}</span>{% endif %}
+        </div>
+        <h2 class="mt-1.5 text-xl font-bold text-slate-900">{{ course.name }}</h2>
+      </div>
+      <a href="{% url 'practice:generator' %}?course={{ course.pk }}" class="ah-btn-primary">
+        Generate Practice Set
+      </a>
+    </div>
+
+    {% if collections %}
+      <div class="pt-3 border-t border-slate-100">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Available Collections</p>
+        <div class="flex flex-wrap gap-2">
+          {% for col in collections %}
+            <a href="{% url 'question_bank:course_detail' course.pk %}?collection={{ col.pk }}"
+               class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition {% if filters.collection == col.pk|stringformat:'s' %}border-brand-600 bg-brand-50 text-brand-700{% else %}border-slate-200 bg-white text-slate-700 hover:bg-slate-50{% endif %}">
+              <span>{{ col.title }}</span>
+              <span class="text-slate-400">({{ col.published_question_count }})</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- HTMX Filter Bar -->
+  <form hx-get="{% url 'question_bank:course_detail' course.pk %}"
+        hx-target="#question-results"
+        hx-trigger="change, keyup delay:300ms from:#search-q"
+        method="get"
+        class="ah-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+    <div class="lg:col-span-2">
+      <label for="search-q" class="ah-label">Search</label>
+      <input type="search" id="search-q" name="q" value="{{ filters.q }}"
+             placeholder="Search prompt or topic..." class="ah-input">
+    </div>
+
+    <div>
+      <label class="ah-label">Exam Type</label>
+      <select name="exam_type" class="ah-input">
+        <option value="">All types</option>
+        {% for val, label in exam_type_choices %}
+          <option value="{{ val }}" {% if filters.exam_type == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="ah-label">Year</label>
+      <select name="year" class="ah-input">
+        <option value="">All years</option>
+        {% for yr in years %}
+          <option value="{{ yr }}" {% if filters.year == yr|stringformat:'s' %}selected{% endif %}>{{ yr }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="ah-label">Topic</label>
+      <select name="topic" class="ah-input">
+        <option value="">All topics</option>
+        {% for t in topics %}
+          <option value="{{ t.pk }}" {% if filters.topic == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="ah-label">Difficulty</label>
+      <select name="difficulty" class="ah-input">
+        <option value="">Any difficulty</option>
+        {% for val, label in difficulty_choices %}
+          <option value="{{ val }}" {% if filters.difficulty == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  <!-- Question Results -->
+  <div id="question-results">
+    {% include "question_bank/partials/question_list.html" %}
+  </div>
+</div>
+{% endblock %}

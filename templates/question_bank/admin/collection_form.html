@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-xl">
+  <div class="ah-card p-6">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="{{ form.course.id_for_label }}" class="ah-label">Course</label>
+        {{ form.course }}
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.exam_type.id_for_label }}" class="ah-label">Exam Type</label>
+          {{ form.exam_type }}
+        </div>
+        <div>
+          <label for="{{ form.year.id_for_label }}" class="ah-label">Year</label>
+          {{ form.year }}
+        </div>
+        <div>
+          <label for="{{ form.semester.id_for_label }}" class="ah-label">Semester</label>
+          {{ form.semester }}
+        </div>
+      </div>
+      <div>
+        <label for="{{ form.title.id_for_label }}" class="ah-label">Title</label>
+        {{ form.title }}
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+        {{ form.is_published }}
+        <span>Published to students</span>
+      </label>
+      <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+        <a href="{% url 'question_bank:admin_manage' %}" class="ah-btn-secondary">Cancel</a>
+        <button type="submit" class="ah-btn-primary">Create Collection</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

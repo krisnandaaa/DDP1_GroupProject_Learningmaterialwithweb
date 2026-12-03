@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'grade_tracker:index' %}" class="hover:text-slate-800">Grade Tracker</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">{{ user_course.code }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Course header -->
+  <div class="ah-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">{{ user_course.code }}</span>
+        <span class="text-xs text-slate-500">{{ user_course.semester }} • {{ user_course.credits }} SKS</span>
+      </div>
+      <h2 class="mt-1.5 text-xl font-bold text-slate-900">{{ user_course.name }}</h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if user_course.global_course %}
+        <a href="{% url 'question_bank:course_detail' user_course.global_course.pk %}" class="ah-btn-secondary text-xs">
+          Open Question Bank
+        </a>
+      {% endif %}
+      <a href="{% url 'courses:user_course_update' user_course.pk %}" class="ah-btn-secondary text-xs">
+        Edit Course Info
+      </a>
+    </div>
+  </div>
+
+  <!-- HTMX Workspace -->
+  <div id="tracker-workspace">
+    {% include "grade_tracker/partials/workspace.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let assessmentChartInstance = null;
+let progressChartInstance = null;
+
+function renderGradeTrackerCharts() {
+  const dataEl = document.getElementById('grade-tracker-chart-data');
+  if (!dataEl || !window.Chart) return;
+  const chartData = JSON.parse(dataEl.textContent);
+
+  const barCanvas = document.getElementById('assessmentBarChart');
+  if (barCanvas) {
+    if (assessmentChartInstance) assessmentChartInstance.destroy();
+    assessmentChartInstance = new Chart(barCanvas, {
+      type: 'bar',
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          {
+            label: 'Raw Score (0–100)',
+            data: chartData.scores.map(v => v === null ? 0 : v),
+            backgroundColor: chartData.scores.map(v => v === null ? '#E2E8F0' : '#4F46E5'),
+            borderRadius: 6,
+          },
+          {
+            label: 'Weighted Contribution',
+            data: chartData.contributions,
+            backgroundColor: '#10B981',
+            borderRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 100 } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+
+  const pieCanvas = document.getElementById('weightProgressChart');
+  if (pieCanvas) {
+    if (progressChartInstance) progressChartInstance.destroy();
+    const earned = chartData.earned;
+    const remaining = chartData.remaining_weight;
+    const lost = Math.max(0, 100 - earned - remaining);
+    progressChartInstance = new Chart(pieCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Earned Points', 'Remaining Weight', 'Unattained Points'],
+        datasets: [{
+          data: [earned, remaining, lost],
+          backgroundColor: ['#4F46E5', '#F59E0B', '#E2E8F0'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', renderGradeTrackerCharts);
+document.body.addEventListener('htmx:afterSwap', (evt) => {
+  if (evt.detail.target && evt.detail.target.id === 'tracker-workspace') {
+    renderGradeTrackerCharts();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl space-y-6">
+  <div class="ah-card p-6">
+    <div class="border-b border-slate-100 pb-4 mb-5">
+      <h2 class="text-base font-semibold text-slate-900">Configure Random Practice Set</h2>
+      <p class="text-xs text-slate-500">
+        Questions are randomly sampled without duplicates from published examination collections and saved to your personal history.
+      </p>
+    </div>
+
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.course.id_for_label }}" class="ah-label">Course</label>
+          <select name="course" id="{{ form.course.id_for_label }}"
+                  hx-get="{% url 'practice:course_topics' %}"
+                  hx-target="#topic-select-container"
+                  hx-include="[name='course']"
+                  class="ah-input">
+            <option value="">Select a course...</option>
+            {% for c in form.course.field.queryset %}
+              <option value="{{ c.pk }}" {% if form.course.value|stringformat:'s' == c.pk|stringformat:'s' %}selected{% endif %}>
+                {{ c.code }} — {{ c.name }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if form.course.errors %}<p class="mt-1 text-xs text-red-600">{{ form.course.errors|striptags }}</p>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.title.id_for_label }}" class="ah-label">Practice Set Title (Optional)</label>
+          {{ form.title }}
+        </div>
+      </div>
+
+      <div>
+        <span class="ah-label">Examination Sources (Leave unchecked for all types)</span>
+        <div class="mt-1.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {% for val, label in form.exam_types.field.choices %}
+            <label class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" name="exam_types" value="{{ val }}"
+                     {% if val in form.exam_types.value %}checked{% endif %}
+                     class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600">
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.year.id_for_label }}" class="ah-label">Academic Year (Optional)</label>
+          {{ form.year }}
+        </div>
+
+        <div id="topic-select-container">
+          <label for="{{ form.topic.id_for_label }}" class="ah-label">Topic (Optional)</label>
+          {{ form.topic }}
+        </div>
+
+        <div>
+          <label for="{{ form.difficulty.id_for_label }}" class="ah-label">Difficulty</label>
+          {{ form.difficulty }}
+        </div>
+      </div>
+
+      <div class="max-w-xs">
+        <label for="{{ form.question_count.id_for_label }}" class="ah-label">Number of Questions</label>
+        {{ form.question_count }}
+        {% if form.question_count.errors %}<p class="mt-1 text-xs text-red-600">{{ form.question_count.errors|striptags }}</p>{% endif %}
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <a href="{% url 'practice:history' %}" class="ah-btn-secondary">View History</a>
+        <button type="submit" class="ah-btn-primary">Generate Random Practice Set</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

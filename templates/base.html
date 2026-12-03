@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ page_title|default:"Academic Hub" }}{% endblock %} — Academic Hub</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+  <script src="{% static 'vendor/chart.umd.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full font-sans text-slate-900 antialiased"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+      x-data="{ mobileMenuOpen: false, sidebarCollapsed: false }">
+
+{% if user.is_authenticated %}
+  <div class="min-h-screen flex bg-slate-50">
+    <!-- Mobile backdrop -->
+    <div x-show="mobileMenuOpen"
+         x-transition.opacity
+         @click="mobileMenuOpen = false"
+         class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
+         style="display: none;"></div>
+
+    <!-- Sidebar -->
+    {% include "partials/sidebar.html" %}
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      {% include "partials/topbar.html" %}
+
+      <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto">
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% else %}
+  <div class="min-h-screen flex flex-col justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+    {% include "partials/messages.html" %}
+    {% block auth_content %}{% endblock %}
+  </div>
+{% endif %}
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

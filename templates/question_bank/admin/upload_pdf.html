@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'question_bank:admin_manage' %}" class="hover:text-slate-800">Bank Management</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">Upload PDF</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="ah-card p-6">
+    <div class="border-b border-slate-100 pb-4 mb-5">
+      <h2 class="text-base font-semibold text-slate-900">Upload Examination PDF</h2>
+      <p class="text-xs text-slate-500">
+        Text is extracted using PyMuPDF and staged for your review. Extracted questions are never published automatically.
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="{{ form.course.id_for_label }}" class="ah-label">Course</label>
+        {{ form.course }}
+        {% if form.course.errors %}<p class="mt-1 text-xs text-red-600">{{ form.course.errors|striptags }}</p>{% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.exam_type.id_for_label }}" class="ah-label">Exam Type</label>
+          {{ form.exam_type }}
+        </div>
+        <div>
+          <label for="{{ form.year.id_for_label }}" class="ah-label">Academic Year</label>
+          {{ form.year }}
+        </div>
+        <div>
+          <label for="{{ form.semester.id_for_label }}" class="ah-label">Semester</label>
+          {{ form.semester }}
+        </div>
+      </div>
+
+      <div>
+        <label for="{{ form.title.id_for_label }}" class="ah-label">Collection Title (Optional)</label>
+        {{ form.title }}
+      </div>
+
+      <div>
+        <label for="{{ form.pdf_file.id_for_label }}" class="ah-label">Examination PDF File</label>
+        {{ form.pdf_file }}
+        {% if form.pdf_file.errors %}<p class="mt-1 text-xs text-red-600">{{ form.pdf_file.errors|striptags }}</p>{% endif %}
+        <p class="mt-1 text-xs text-slate-500">Only valid .pdf files are accepted. Maximum upload size: 15 MB.</p>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <a href="{% url 'question_bank:admin_manage' %}" class="ah-btn-secondary">Cancel</a>
+        <button type="submit" class="ah-btn-primary">Extract & Review Questions</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
