@@ -1,0 +1,70 @@
+from decimal import Decimal
+from django.test import TestCase
+from django.urls import reverse
+from accounts.models import User
+from courses.models import Course, UserCourse
+from grade_tracker.models import AssessmentComponent
+from grade_tracker.services import ensure_grade_course
+
+
+class DashboardAndCoursesTests(TestCase):
+    def setUp(self):
+        self.student = User.objects.create_user(
+            username='dash_student', email='dash@ui.ac.id', password='Password123!'
+        )
+        self.other = User.objects.create_user(
+            username='other_student', email='other@ui.ac.id', password='Password123!'
+        )
+        self.global_course = Course.objects.create(
+            code='CSCM601234', name='Algorithms & Data Structures', default_credits=4
+        )
+
+    def test_empty_dashboard_renders_clean_empty_state(self):
+        self.client.force_login(self.student)
+        resp = self.client.get(reverse('dashboard:index'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Your academic workspace is ready')
+
+    def test_dashboard_with_one_course_and_htmx_what_if(self):
+        self.client.force_login(self.student)
+        uc = UserCourse.objects.create(
+            user=self.student,
+            global_course=self.global_course,
+            code=self.global_course.code,
+            name=self.global_course.name,
+            credits=4,
+        )
+        gc = ensure_grade_course(uc)
+        AssessmentComponent.objects.create(
+            grade_course=gc, name='UTS', weight=Decimal('50'), score=Decimal('80')
+        )
+        uas = AssessmentComponent.objects.create(
+            grade_course=gc, name='UAS', weight=Decimal('50'), score=None
+        )
+
+        resp = self.client.get(reverse('dashboard:index'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'CSCM601234')
+        self.assertContains(resp, 'Upcoming Academic Targets')
+
+        # What-if simulator endpoint via HTMX
+        sim_resp = self.client.post(
+            reverse('grade_tracker:what_if', args=[uc.pk]),
+            {f'sim_{uas.pk}': '92'},
+            HTTP_HX_REQUEST='true',
+        )
+        self.assertEqual(sim_resp.status_code, 200)
+        self.assertContains(sim_resp, '86.00')
+
+    def test_user_course_idor_protection(self):
+        uc = UserCourse.objects.create(
+            user=self.student, code='PRIV101', name='Private Course', credits=3
+        )
+        self.client.force_login(self.other)
+        self.assertEqual(
+            self.client.get(reverse('courses:user_course_update', args=[uc.pk])).status_code, 404
+        )
+        self.assertEqual(
+            self.client.post(reverse('courses:user_course_delete', args=[uc.pk])).status_code, 404
+        )
+        self.assertTrue(UserCourse.objects.filter(pk=uc.pk).exists())

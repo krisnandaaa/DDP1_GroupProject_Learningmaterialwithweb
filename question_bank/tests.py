@@ -1,0 +1,146 @@
+import shutil
+import tempfile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+import pymupdf
+from accounts.models import User
+from courses.models import Course
+from question_bank.models import ExamCollection, PDFExtractionDraft, Question, protected_pdf_storage
+
+
+def make_test_pdf(text_lines: list[str]) -> bytes:
+    doc = pymupdf.open()
+    page = doc.new_page()
+    y = 72
+    for line in text_lines:
+        page.insert_text((72, y), line)
+        y += 18
+    pdf_bytes = doc.tobytes()
+    doc.close()
+    return pdf_bytes
+
+
+class QuestionBankPermissionsAndPDFTests(TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.mkdtemp()
+        self.orig_location = protected_pdf_storage.location
+        protected_pdf_storage.location = self.temp_dir
+        protected_pdf_storage.base_location = self.temp_dir
+
+        self.student = User.objects.create_user(
+            username='regular_student',
+            email='student@ui.ac.id',
+            password='Password123!',
+            role=User.ROLE_STUDENT,
+        )
+        self.admin = User.objects.create_user(
+            username='admin_user',
+            email='admin@ui.ac.id',
+            password='Password123!',
+            role=User.ROLE_ADMIN,
+            is_staff=True,
+        )
+        self.course = Course.objects.create(
+            code='CSGE601012',
+            name='Matematika Diskrit 1',
+            default_credits=3,
+        )
+
+    def tearDown(self):
+        protected_pdf_storage.location = self.orig_location
+        protected_pdf_storage.base_location = self.orig_location
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    def test_student_cannot_access_admin_pdf_upload_or_management(self):
+        self.client.force_login(self.student)
+        pdf_bytes = make_test_pdf(['1. How many permutations of ABC exist?'])
+        fake_upload = SimpleUploadedFile('uts2025.pdf', pdf_bytes, content_type='application/pdf')
+
+        self.assertEqual(self.client.get(reverse('question_bank:admin_manage')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('question_bank:admin_upload_pdf')).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                reverse('question_bank:admin_upload_pdf'),
+                {
+                    'course': self.course.pk,
+                    'exam_type': 'UTS',
+                    'year': 2025,
+                    'semester': 'ODD',
+                    'pdf_file': fake_upload,
+                },
+            ).status_code,
+            403,
+        )
+        self.assertEqual(self.client.get(reverse('courses:global_manage')).status_code, 403)
+        self.assertEqual(ExamCollection.objects.count(), 0)
+
+    def test_admin_pdf_upload_extracts_for_review_and_rejects_invalid_files(self):
+        self.client.force_login(self.admin)
+
+        # Reject spoofed .pdf file without PDF signature
+        spoofed = SimpleUploadedFile('evil.pdf', b'<html><script>alert(1)</script></html>', content_type='application/pdf')
+        resp_bad = self.client.post(
+            reverse('question_bank:admin_upload_pdf'),
+            {
+                'course': self.course.pk,
+                'exam_type': 'UTS',
+                'year': 2025,
+                'semester': 'ODD',
+                'pdf_file': spoofed,
+            },
+        )
+        self.assertEqual(resp_bad.status_code, 200)
+        self.assertEqual(ExamCollection.objects.count(), 0)
+
+        # Valid PyMuPDF-generated PDF succeeds and stages draft (not auto-published)
+        pdf_bytes = make_test_pdf(
+            [
+                '1. Prove by induction that sum of first n integers is n(n+1)/2.',
+                '2. How many ways can 4 students sit in a row?',
+            ]
+        )
+        valid_pdf = SimpleUploadedFile('uts_2025.pdf', pdf_bytes, content_type='application/pdf')
+        resp_ok = self.client.post(
+            reverse('question_bank:admin_upload_pdf'),
+            {
+                'course': self.course.pk,
+                'exam_type': 'UTS',
+                'year': 2025,
+                'semester': 'ODD',
+                'pdf_file': valid_pdf,
+            },
+        )
+        self.assertEqual(ExamCollection.objects.count(), 1)
+        collection = ExamCollection.objects.first()
+        self.assertFalse(collection.is_published)
+        draft = PDFExtractionDraft.objects.get(collection=collection)
+        self.assertEqual(draft.status, PDFExtractionDraft.STATUS_PENDING)
+        self.assertEqual(len(draft.extracted_items), 2)
+        self.assertRedirects(resp_ok, reverse('question_bank:admin_review_draft', args=[draft.pk]))
+
+        # Confirm and publish via review view
+        resp_confirm = self.client.post(
+            reverse('question_bank:admin_review_draft', args=[draft.pk]),
+            {
+                'action': 'confirm',
+                'item_count': '2',
+                'publish_now': '1',
+                'include_0': '1',
+                'number_0': '1',
+                'type_0': 'ESSAY',
+                'difficulty_0': 'MEDIUM',
+                'new_topic_0': 'Induction',
+                'prompt_0': draft.extracted_items[0]['prompt'],
+                'include_1': '1',
+                'number_1': '2',
+                'type_1': 'SHORT_ANSWER',
+                'difficulty_1': 'EASY',
+                'new_topic_1': 'Combinatorics',
+                'prompt_1': draft.extracted_items[1]['prompt'],
+            },
+        )
+        self.assertRedirects(resp_confirm, reverse('question_bank:admin_collection_detail', args=[collection.pk]))
+        collection.refresh_from_db()
+        self.assertTrue(collection.is_published)
+        self.assertEqual(Question.objects.filter(collection=collection, is_published=True).count(), 2)

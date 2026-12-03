@@ -1,0 +1,32 @@
+<div class="space-y-3">
+  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Projected Result</p>
+  <div class="flex items-baseline gap-2.5">
+    <span class="text-3xl font-bold text-slate-900 tabular-nums">
+      {% if sim_summary.final_grade is not None %}
+        {{ sim_summary.final_grade|floatformat:2 }}
+      {% else %}
+        {{ sim_summary.current_weighted_contribution|floatformat:2 }}
+      {% endif %}
+    </span>
+    {% if sim_summary.letter_grade %}
+      <span class="ah-badge bg-brand-100 text-brand-800 font-semibold">{{ sim_summary.letter_grade }} ({{ sim_summary.grade_point }})</span>
+    {% endif %}
+  </div>
+
+  <p class="text-xs text-slate-600">
+    Simulated weighted contribution: <strong class="tabular-nums">{{ sim_summary.current_weighted_contribution|floatformat:2 }}</strong> / 100
+    {% if sim_summary.remaining_weight > 0 %}
+      ({{ sim_summary.remaining_weight|floatformat:2 }}% still unsimulated)
+    {% endif %}
+  </p>
+
+  {% if sim_summary.current_weighted_contribution >= grade_course.target_score %}
+    <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+      Meets your target of {{ grade_course.target_score|floatformat:2 }}!
+    </div>
+  {% else %}
+    <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+      Below your target score of {{ grade_course.target_score|floatformat:2 }}.
+    </div>
+  {% endif %}
+</div>

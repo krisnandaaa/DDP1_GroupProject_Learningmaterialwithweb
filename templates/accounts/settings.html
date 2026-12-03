@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl space-y-6">
+  <div class="ah-card p-6">
+    <div class="border-b border-slate-100 pb-4 mb-5">
+      <h2 class="text-base font-semibold text-slate-900">Academic Profile</h2>
+      <p class="text-sm text-slate-500">Keep your personal details and current academic semester up to date.</p>
+    </div>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.first_name.id_for_label }}" class="ah-label">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<p class="mt-1 text-xs text-red-600">{{ form.first_name.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ form.last_name.id_for_label }}" class="ah-label">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<p class="mt-1 text-xs text-red-600">{{ form.last_name.errors|striptags }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div>
+        <label for="{{ form.email.id_for_label }}" class="ah-label">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="mt-1 text-xs text-red-600">{{ form.email.errors|striptags }}</p>{% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.university.id_for_label }}" class="ah-label">University</label>
+          {{ form.university }}
+        </div>
+        <div>
+          <label for="{{ form.major.id_for_label }}" class="ah-label">Major / Program</label>
+          {{ form.major }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="{{ form.current_semester.id_for_label }}" class="ah-label">Current Academic Semester</label>
+          {{ form.current_semester }}
+        </div>
+        <div>
+          <label for="{{ form.target_gpa.id_for_label }}" class="ah-label">Target GPA (0.00 – 4.00)</label>
+          {{ form.target_gpa }}
+          {% if form.target_gpa.errors %}<p class="mt-1 text-xs text-red-600">{{ form.target_gpa.errors|striptags }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+        <button type="submit" class="ah-btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

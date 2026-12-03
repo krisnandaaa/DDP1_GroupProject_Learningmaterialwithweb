@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'question_bank:index' %}" class="hover:text-slate-800">Question Bank</a>
+  <span>/</span>
+  <a href="{% url 'question_bank:course_detail' course.pk %}" class="hover:text-slate-800">{{ course.code }}</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">Question {{ question.question_number }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl space-y-6">
+  <div class="ah-card p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">{{ question.collection.title }}</span>
+        <span class="ah-badge bg-slate-100 text-slate-700">Question {{ question.question_number }}</span>
+        {% if question.topic %}
+          <span class="ah-badge bg-slate-100 text-slate-700">{{ question.topic.name }}</span>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="ah-badge bg-slate-100 text-slate-600">{{ question.get_question_type_display }}</span>
+        <span class="ah-badge {% if question.difficulty == 'EASY' %}bg-emerald-50 text-emerald-700{% elif question.difficulty == 'HARD' %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+          {{ question.get_difficulty_display }}
+        </span>
+      </div>
+    </div>
+
+    <div class="text-sm text-slate-900 leading-relaxed whitespace-pre-line">{{ question.prompt_text }}</div>
+
+    {% if question.latex_expression %}
+      <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800 overflow-x-auto">
+        {{ question.latex_expression }}
+      </div>
+    {% endif %}
+
+    {% if question.images.all %}
+      <div class="space-y-3">
+        {% for img in question.images.all %}
+          <figure class="rounded-lg border border-slate-200 p-2 bg-slate-50">
+            <img src="{{ img.image.url }}" alt="{{ img.caption|default:'Question diagram' }}" class="max-h-96 rounded object-contain mx-auto">
+            {% if img.caption %}
+              <figcaption class="mt-2 text-center text-xs text-slate-500">{{ img.caption }}</figcaption>
+            {% endif %}
+          </figure>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if question.options.all %}
+      <div class="space-y-2 pt-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Options</p>
+        <ul class="space-y-2">
+          {% for opt in question.options.all %}
+            <li class="rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 flex gap-2.5">
+              <span class="font-semibold text-brand-700">{{ opt.label }}.</span>
+              <span>{{ opt.text }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if can_view_answer and question.answer_key %}
+      <div x-data="{ open: false }" class="pt-4 border-t border-slate-100">
+        <button type="button" @click="open = !open" class="ah-btn-secondary text-xs">
+          <span x-text="open ? 'Hide Answer Key' : 'Reveal Answer Key'"></span>
+        </button>
+        <div x-show="open" style="display: none;" class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950 space-y-2">
+          <p class="font-semibold">Answer Key</p>
+          <p class="whitespace-pre-line">{{ question.answer_key }}</p>
+          {% if question.explanation %}
+            <p class="pt-2 border-t border-emerald-200/80 text-xs text-emerald-900 whitespace-pre-line">{{ question.explanation }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% elif question.hide_answer_key %}
+      <div class="pt-4 border-t border-slate-100">
+        <p class="text-xs text-slate-500 italic">Answer key is hidden by the administrator for independent practice.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

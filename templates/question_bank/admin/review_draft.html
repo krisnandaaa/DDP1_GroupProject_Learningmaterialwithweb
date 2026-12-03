@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="ah-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <span class="ah-badge bg-amber-50 text-amber-800 font-semibold">Pending Administrator Review</span>
+      <h2 class="mt-1.5 text-lg font-bold text-slate-900">{{ collection }}</h2>
+      <p class="text-xs text-slate-500">{{ draft.page_count }} page(s) parsed • {{ items|length }} candidate item(s)</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Raw extracted preview (safely escaped) -->
+    <div class="lg:col-span-1">
+      <div class="ah-card p-4 sticky top-20">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Raw Extracted PDF Text</h3>
+        <pre class="max-h-[70vh] overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed text-slate-700 bg-slate-50 rounded-lg p-3 border border-slate-200">{{ draft.raw_text }}</pre>
+      </div>
+    </div>
+
+    <!-- Editable candidate questions -->
+    <form method="post" class="lg:col-span-3 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="item_count" value="{{ items|length }}">
+
+      {% for item in items %}
+        <div class="ah-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <input type="checkbox" name="include_{{ forloop.counter0 }}" value="1" checked
+                     class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600">
+              <span>Include Candidate #{{ forloop.counter }}</span>
+            </label>
+
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-slate-500">Q#</label>
+              <input type="number" name="number_{{ forloop.counter0 }}" value="{{ item.number }}" min="1"
+                     class="ah-input w-20 py-1 text-xs tabular-nums">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="ah-label">Question Type</label>
+              <select name="type_{{ forloop.counter0 }}" class="ah-input text-xs">
+                {% for val, label in question_type_choices %}
+                  <option value="{{ val }}" {% if item.question_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="ah-label">Difficulty</label>
+              <select name="difficulty_{{ forloop.counter0 }}" class="ah-input text-xs">
+                {% for val, label in difficulty_choices %}
+                  <option value="{{ val }}" {% if item.difficulty == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="ah-label">Topic</label>
+              <select name="topic_{{ forloop.counter0 }}" class="ah-input text-xs">
+                <option value="">Select topic (optional)</option>
+                {% for t in topics %}
+                  <option value="{{ t.pk }}">{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="ah-label">Or New Topic Name</label>
+            <input type="text" name="new_topic_{{ forloop.counter0 }}" placeholder="e.g. Combinatorics" class="ah-input text-xs">
+          </div>
+
+          <div>
+            <label class="ah-label">Question Prompt</label>
+            <textarea name="prompt_{{ forloop.counter0 }}" rows="4" class="ah-input text-sm">{{ item.prompt }}</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="ah-label">MCQ Options (one per line, e.g. A. Text)</label>
+              <textarea name="options_{{ forloop.counter0 }}" rows="3" class="ah-input text-xs">{{ item.options_text }}</textarea>
+            </div>
+            <div>
+              <label class="ah-label">Answer Key (Optional)</label>
+              <textarea name="answer_{{ forloop.counter0 }}" rows="3" class="ah-input text-xs">{{ item.answer_key }}</textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="ah-label">LaTeX Expression (Optional)</label>
+              <input type="text" name="latex_{{ forloop.counter0 }}" value="{{ item.latex_expression }}" class="ah-input text-xs font-mono">
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 pt-4">
+              <input type="checkbox" name="hide_answer_{{ forloop.counter0 }}" value="1"
+                     class="h-4 w-4 rounded border-slate-300 text-brand-600">
+              <span>Hide answer key from students</span>
+            </label>
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="ah-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-800">
+          <input type="checkbox" name="publish_now" value="1" checked
+                 class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600">
+          <span>Publish collection & confirmed questions immediately</span>
+        </label>
+
+        <div class="flex items-center gap-3">
+          <button type="submit" name="action" value="discard" class="ah-btn-danger">Discard Draft</button>
+          <button type="submit" name="action" value="confirm" class="ah-btn-primary">Confirm & Save Questions</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

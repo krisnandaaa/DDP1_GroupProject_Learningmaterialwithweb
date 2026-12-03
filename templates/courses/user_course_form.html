@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="ah-card p-6">
+    <div class="border-b border-slate-100 pb-4 mb-5">
+      <h2 class="text-base font-semibold text-slate-900">
+        {% if is_edit %}Edit Tracked Course{% else %}Add Personal Course{% endif %}
+      </h2>
+      <p class="text-xs text-slate-500">
+        Personal courses belong strictly to your account and have independent grade configurations.
+      </p>
+    </div>
+
+    <form method="post" class="space-y-4" x-data="courseForm({{ global_courses_meta|safe|default:'{}' }})">
+      {% csrf_token %}
+
+      <div>
+        <label for="{{ form.global_course.id_for_label }}" class="ah-label">Link to Global Course (Optional)</label>
+        <select name="global_course" id="{{ form.global_course.id_for_label }}"
+                @change="prefill($event.target.value)"
+                class="ah-input">
+          {% for value, label in form.global_course.field.choices %}
+            <option value="{{ value }}" {% if form.global_course.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="mt-1 text-xs text-slate-500">{{ form.global_course.help_text }}</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.code.id_for_label }}" class="ah-label">Course Code</label>
+          {{ form.code }}
+          {% if form.code.errors %}<p class="mt-1 text-xs text-red-600">{{ form.code.errors|striptags }}</p>{% endif %}
+        </div>
+        <div class="sm:col-span-2">
+          <label for="{{ form.name.id_for_label }}" class="ah-label">Course Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}<p class="mt-1 text-xs text-red-600">{{ form.name.errors|striptags }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="{{ form.credits.id_for_label }}" class="ah-label">Credits (SKS)</label>
+          {{ form.credits }}
+          {% if form.credits.errors %}<p class="mt-1 text-xs text-red-600">{{ form.credits.errors|striptags }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ form.semester.id_for_label }}" class="ah-label">Semester</label>
+          {{ form.semester }}
+        </div>
+        <div>
+          <label for="{{ form.semester_order.id_for_label }}" class="ah-label">Semester Order</label>
+          {{ form.semester_order }}
+        </div>
+      </div>
+
+      <div>
+        <label for="{{ form.notes.id_for_label }}" class="ah-label">Notes</label>
+        {{ form.notes }}
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+        {{ form.is_active }}
+        <span>Active course (show on dashboard)</span>
+      </label>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <a href="{% url 'courses:my_courses' %}" class="ah-btn-secondary">Cancel</a>
+        <button type="submit" class="ah-btn-primary">
+          {% if is_edit %}Save Changes{% else %}Create Course{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ global_courses_meta|json_script:"global-courses-meta" }}
+<script>
+function courseForm() {
+  const meta = JSON.parse(document.getElementById('global-courses-meta').textContent || '{}');
+  return {
+    prefill(courseId) {
+      const info = meta[String(courseId)];
+      if (!info) return;
+      const codeEl = document.getElementById('id_code');
+      const nameEl = document.getElementById('id_name');
+      const creditsEl = document.getElementById('id_credits');
+      if (codeEl) codeEl.value = info.code;
+      if (nameEl) nameEl.value = info.name;
+      if (creditsEl) creditsEl.value = info.credits;
+    }
+  };
+}
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+<label for="id_topic" class="ah-label">
+  Topic (Optional)
+  {% if available_count is not None %}
+    <span class="ml-1 font-normal lowercase text-slate-400">({{ available_count }} published Qs)</span>
+  {% endif %}
+</label>
+<select name="topic" id="id_topic" class="ah-input">
+  <option value="">All topics</option>
+  {% for t in topics %}
+    <option value="{{ t.pk }}" {% if selected_topic == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
+  {% endfor %}
+</select>

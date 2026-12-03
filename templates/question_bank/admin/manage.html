@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <p class="text-sm text-slate-600">Administrator repository for examination PDFs, extraction review, and publishing controls.</p>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="{% url 'question_bank:admin_collection_create' %}" class="ah-btn-secondary">New Collection</a>
+      <a href="{% url 'question_bank:admin_upload_pdf' %}" class="ah-btn-primary">Upload Exam PDF</a>
+    </div>
+  </div>
+
+  {% if pending_drafts %}
+  <div class="ah-card p-5 border-amber-200 bg-amber-50/40">
+    <h3 class="text-sm font-semibold text-amber-900 mb-3">Pending PDF Extraction Reviews</h3>
+    <div class="space-y-2.5">
+      {% for draft in pending_drafts %}
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-200 bg-white px-4 py-3">
+        <div>
+          <p class="text-sm font-semibold text-slate-900">{{ draft.collection }}</p>
+          <p class="text-xs text-slate-500">{{ draft.page_count }} page(s) • {{ draft.extracted_items|length }} extracted items • Uploaded {{ draft.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <a href="{% url 'question_bank:admin_review_draft' draft.pk %}" class="ah-btn-primary text-xs">
+          Review & Publish
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="ah-card overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100">
+      <h3 class="text-sm font-semibold text-slate-900">Examination Collections</h3>
+    </div>
+    {% if collections %}
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-3">Course</th>
+              <th class="px-5 py-3">Collection</th>
+              <th class="px-5 py-3">Type / Year</th>
+              <th class="px-5 py-3">Questions</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Manage</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            {% for col in collections %}
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-5 py-3.5 font-semibold text-brand-700">{{ col.course.code }}</td>
+              <td class="px-5 py-3.5 font-medium text-slate-900">{{ col.title }}</td>
+              <td class="px-5 py-3.5 text-slate-600">{{ col.get_exam_type_display }} • {{ col.year }} ({{ col.get_semester_display }})</td>
+              <td class="px-5 py-3.5 tabular-nums text-slate-700">{{ col.question_count }}</td>
+              <td class="px-5 py-3.5">
+                <span class="ah-badge {% if col.is_published %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {% if col.is_published %}Published{% else %}Draft{% endif %}
+                </span>
+              </td>
+              <td class="px-5 py-3.5 text-right">
+                <a href="{% url 'question_bank:admin_collection_detail' col.pk %}" class="text-xs font-semibold text-brand-700 hover:text-brand-800">
+                  Open →
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-10 text-center">
+        <p class="text-sm font-medium text-slate-700">No examination collections created yet.</p>
+        <div class="mt-4">
+          <a href="{% url 'question_bank:admin_upload_pdf' %}" class="ah-btn-primary">Upload Your First Exam PDF</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

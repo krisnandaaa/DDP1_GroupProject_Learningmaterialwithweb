@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'practice:history' %}" class="hover:text-slate-800">Practice History</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">{{ practice_set.course_code_snapshot }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="ah-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">{{ practice_set.course_code_snapshot }}</span>
+        <span class="ah-badge {% if practice_set.is_completed %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+          {% if practice_set.is_completed %}Completed{% else %}In Progress{% endif %}
+        </span>
+        <span class="text-xs text-slate-500">{{ practice_set.actual_count }} question(s) • {{ practice_set.created_at|date:"M d, Y" }}</span>
+      </div>
+      <h2 class="mt-1.5 text-xl font-bold text-slate-900">{{ practice_set.title }}</h2>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <form method="post" action="{% url 'practice:toggle_complete' practice_set.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="ah-btn-secondary text-xs">
+          {% if practice_set.is_completed %}Mark In Progress{% else %}Mark Completed{% endif %}
+        </button>
+      </form>
+      <a href="{% url 'practice:generator' %}" class="ah-btn-primary text-xs">New Set</a>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    {% for item in items %}
+      {% include "practice/partials/practice_item_card.html" %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
