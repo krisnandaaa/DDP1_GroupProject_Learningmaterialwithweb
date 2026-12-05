@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'competitions:index' %}" class="hover:text-slate-800">Team Finder</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium truncate">{{ competition.title }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Competition Overview Card -->
+  <div class="ah-card p-6 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="ah-badge font-semibold {{ competition.category_badge_class }}">
+            {{ competition.get_category_display }}
+          </span>
+          {% if competition.organizer %}
+            <span class="text-xs text-slate-500">{{ competition.organizer }}</span>
+          {% endif %}
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">{{ competition.title }}</h2>
+        <p class="text-xs text-slate-500">
+          Posted by <span class="font-medium text-slate-700">{{ competition.created_by.display_name }}</span>
+          {% if competition.registration_deadline %}
+            • Registration Deadline: <span class="font-medium text-slate-700">{{ competition.registration_deadline|date:"d M Y" }}</span>
+          {% endif %}
+          {% if competition.event_date %}
+            • Event Date: <span class="font-medium text-slate-700">{{ competition.event_date|date:"d M Y" }}</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="{% url 'competitions:room_create_for_competition' competition.pk %}" class="ah-btn-primary">
+          Open Team Room
+        </a>
+        {% if can_manage %}
+          <a href="{% url 'competitions:competition_update' competition.pk %}" class="ah-btn-secondary">Edit</a>
+          <form method="post" action="{% url 'competitions:competition_delete' competition.pk %}"
+                onsubmit="return confirm('Delete this competition and all its team rooms?');">
+            {% csrf_token %}
+            <button type="submit" class="ah-btn-danger">Delete</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if competition.description %}
+      <p class="text-sm text-slate-700 whitespace-pre-line pt-2 border-t border-slate-100">{{ competition.description }}</p>
+    {% endif %}
+
+    {% if competition.external_url %}
+      <div class="pt-2">
+        <a href="{{ competition.external_url }}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-800">
+          Official Competition Link ↗
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Team Rooms for This Competition -->
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-semibold text-slate-900">
+        Looking For Team Rooms ({{ rooms|length }})
+      </h3>
+      <a href="{% url 'competitions:index' %}?category={{ competition.category }}"
+         class="text-xs font-semibold text-brand-700 hover:text-brand-800">
+        Browse more {{ competition.get_category_display }} rooms →
+      </a>
+    </div>
+
+    {% if rooms %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for room in rooms %}
+        <div class="ah-card p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ah-badge {% if room.status == 'OPEN' %}bg-emerald-50 text-emerald-700{% elif room.status == 'FULL' %}bg-amber-50 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                {{ room.get_status_display }}
+              </span>
+              <span class="text-xs font-semibold text-slate-600 tabular-nums">
+                {{ room.accepted_count }}/{{ room.max_members }} members
+              </span>
+            </div>
+
+            <a href="{% url 'competitions:room_detail' room.pk %}" class="block group">
+              <h4 class="text-base font-semibold text-slate-900 group-hover:text-brand-700 transition">
+                {{ room.title }}
+              </h4>
+            </a>
+
+            <div class="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Looking For</p>
+              <p class="text-xs font-semibold text-brand-700">{{ room.looking_for_roles }}</p>
+              <p class="text-xs text-slate-600 line-clamp-3">{{ room.description }}</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Lead: {{ room.creator.display_name }}</span>
+            <a href="{% url 'competitions:room_detail' room.pk %}" class="font-semibold text-brand-700 hover:text-brand-800">
+              View Room →
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ah-card p-8 text-center">
+        <h4 class="text-sm font-semibold text-slate-900">No team rooms opened for this competition yet</h4>
+        <p class="mt-1 text-xs text-slate-600">Be the first to open a Looking For Team room and invite teammates.</p>
+        <div class="mt-4">
+          <a href="{% url 'competitions:room_create_for_competition' competition.pk %}" class="ah-btn-primary">
+            Open Team Room
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

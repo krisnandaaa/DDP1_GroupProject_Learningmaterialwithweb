@@ -37,6 +37,30 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+  .ah-tag-tech {
+    background-color: #EEF2FF;
+    color: #4338CA;
+  }
+  .ah-tag-business {
+    background-color: #FEF3C7;
+    color: #B45309;
+  }
+  .ah-tag-sports {
+    background-color: #ECFDF5;
+    color: #047857;
+  }
+  .ah-tag-esports {
+    background-color: #F3E8FF;
+    color: #7E22CE;
+  }
+  .ah-tag-design {
+    background-color: #FCE7F3;
+    color: #BE185D;
+  }
+  .ah-tag-scientific {
+    background-color: #E0F2FE;
+    color: #0369A1;
+  }
 }
 
 /* HTMX loading indicator */

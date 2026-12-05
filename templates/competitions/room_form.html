@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'competitions:index' %}" class="hover:text-slate-800">Team Finder</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium">{% if is_edit %}Edit Team Room{% else %}Open Team Room{% endif %}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="ah-card p-6">
+    <div class="border-b border-slate-100 pb-4 mb-5">
+      <h2 class="text-base font-semibold text-slate-900">
+        {% if is_edit %}Edit Looking For Team Room{% else %}Open a Looking For Team Room{% endif %}
+      </h2>
+      <p class="text-xs text-slate-500">
+        {% if locked_competition %}
+          Creating a room for <strong class="text-slate-700">{{ locked_competition.title }}</strong> ({{ locked_competition.get_category_display }}).
+        {% else %}
+          Choose a competition and describe who you are looking for in your team.
+        {% endif %}
+      </p>
+    </div>
+
+    {% if not has_competitions and not is_edit and not locked_competition %}
+      <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 space-y-3">
+        <p>No competitions have been posted yet. Post a competition first and you can open a room at the same time.</p>
+        <a href="{% url 'competitions:competition_create' %}" class="ah-btn-primary">Post Competition &amp; Room</a>
+      </div>
+    {% else %}
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+
+        {% if form.competition %}
+        <div>
+          <label for="{{ form.competition.id_for_label }}" class="ah-label">Competition</label>
+          {{ form.competition }}
+          {% if form.competition.errors %}<p class="mt-1 text-xs text-red-600">{{ form.competition.errors|striptags }}</p>{% endif %}
+          <p class="mt-1 text-xs text-slate-500">
+            Competition not listed? <a href="{% url 'competitions:competition_create' %}" class="font-semibold text-brand-700 hover:text-brand-800">Post a new competition</a>.
+          </p>
+        </div>
+        {% endif %}
+
+        <div>
+          <label for="{{ form.title.id_for_label }}" class="ah-label">Room Title</label>
+          {{ form.title }}
+          {% if form.title.errors %}<p class="mt-1 text-xs text-red-600">{{ form.title.errors|striptags }}</p>{% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="{{ form.looking_for_roles.id_for_label }}" class="ah-label">Looking For (Roles / Positions)</label>
+            {{ form.looking_for_roles }}
+            {% if form.looking_for_roles.errors %}<p class="mt-1 text-xs text-red-600">{{ form.looking_for_roles.errors|striptags }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.max_members.id_for_label }}" class="ah-label">Max Team Size</label>
+            {{ form.max_members }}
+            {% if form.max_members.errors %}<p class="mt-1 text-xs text-red-600">{{ form.max_members.errors|striptags }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div>
+          <label for="{{ form.contact_info.id_for_label }}" class="ah-label">Contact Info (Optional)</label>
+          {{ form.contact_info }}
+        </div>
+
+        <div>
+          <label for="{{ form.description.id_for_label }}" class="ah-label">Team &amp; Member Requirements Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}<p class="mt-1 text-xs text-red-600">{{ form.description.errors|striptags }}</p>{% endif %}
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <a href="{% if is_edit %}{% url 'competitions:room_detail' room.pk %}{% elif locked_competition %}{% url 'competitions:competition_detail' locked_competition.pk %}{% else %}{% url 'competitions:index' %}{% endif %}"
+             class="ah-btn-secondary">Cancel</a>
+          <button type="submit" class="ah-btn-primary">
+            {% if is_edit %}Save Changes{% else %}Open Room{% endif %}
+          </button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

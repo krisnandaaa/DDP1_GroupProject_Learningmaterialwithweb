@@ -10,6 +10,7 @@ urlpatterns = [
     path('grades/', include('grade_tracker.urls')),
     path('question-bank/', include('question_bank.urls')),
     path('practice/', include('practice.urls')),
+    path('competitions/', include('competitions.urls')),
     path('', include('dashboard.urls')),
 ]
 

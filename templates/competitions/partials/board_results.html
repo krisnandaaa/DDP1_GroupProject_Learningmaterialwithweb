@@ -1,0 +1,130 @@
+{% if filters.view == 'competitions' %}
+  {% if competitions %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for comp in competitions %}
+      <div class="ah-card p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="ah-badge font-semibold {{ comp.category_badge_class }}">
+              {{ comp.get_category_display }}
+            </span>
+            <span class="ah-badge {% if comp.open_rooms_count > 0 %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+              {{ comp.open_rooms_count }} open room{{ comp.open_rooms_count|pluralize }}
+            </span>
+          </div>
+
+          <a href="{% url 'competitions:competition_detail' comp.pk %}" class="block mt-3 group">
+            <h3 class="text-base font-semibold text-slate-900 group-hover:text-brand-700 transition">
+              {{ comp.title }}
+            </h3>
+          </a>
+
+          <p class="mt-1 text-xs text-slate-500">
+            {% if comp.organizer %}{{ comp.organizer }}{% else %}Independent / Community{% endif %}
+            {% if comp.registration_deadline %}
+              • Deadline: {{ comp.registration_deadline|date:"d M Y" }}
+            {% endif %}
+          </p>
+
+          {% if comp.description %}
+            <p class="mt-2.5 text-xs text-slate-600 line-clamp-3">{{ comp.description }}</p>
+          {% endif %}
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-500 truncate">By {{ comp.created_by.display_name }}</span>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="{% url 'competitions:room_create_for_competition' comp.pk %}"
+               class="font-medium text-slate-600 hover:text-slate-900">
+              + Open Room
+            </a>
+            <a href="{% url 'competitions:competition_detail' comp.pk %}"
+               class="font-semibold text-brand-700 hover:text-brand-800">
+              View →
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ah-card p-10 text-center">
+      <h3 class="text-base font-semibold text-slate-900">No competitions match your filters</h3>
+      <p class="mt-1 text-sm text-slate-600">Try clearing your category/search filters or post a new competition.</p>
+      <div class="mt-5 flex justify-center gap-3">
+        <a href="{% url 'competitions:index' %}?view=competitions" class="ah-btn-secondary">Clear Filters</a>
+        <a href="{% url 'competitions:competition_create' %}" class="ah-btn-primary">Post Competition</a>
+      </div>
+    </div>
+  {% endif %}
+
+{% else %}
+  {% if rooms %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for room in rooms %}
+      <div class="ah-card p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="ah-badge font-semibold {{ room.competition.category_badge_class }}">
+              {{ room.competition.get_category_display }}
+            </span>
+            <span class="ah-badge {% if room.status == 'OPEN' %}bg-emerald-50 text-emerald-700{% elif room.status == 'FULL' %}bg-amber-50 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+              {{ room.get_status_display }}
+            </span>
+          </div>
+
+          <div>
+            <a href="{% url 'competitions:room_detail' room.pk %}" class="group block">
+              <h3 class="text-base font-semibold text-slate-900 group-hover:text-brand-700 transition">
+                {{ room.title }}
+              </h3>
+            </a>
+            <p class="mt-1 text-xs text-slate-500">
+              <a href="{% url 'competitions:competition_detail' room.competition.pk %}" class="font-medium text-slate-700 hover:text-brand-700">
+                {{ room.competition.title }}
+              </a>
+              {% if room.competition.registration_deadline %}
+                • Deadline {{ room.competition.registration_deadline|date:"d M Y" }}
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="rounded-lg border border-slate-100 bg-slate-50 p-3 space-y-1.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Looking For</p>
+            <p class="text-xs font-semibold text-brand-700">{{ room.looking_for_roles }}</p>
+            <p class="text-xs text-slate-600 line-clamp-3">{{ room.description }}</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <span class="font-semibold text-slate-900 tabular-nums">{{ room.accepted_count }}/{{ room.max_members }}</span>
+            <span class="text-slate-500">members • {{ room.creator.display_name }}</span>
+          </div>
+          <a href="{% url 'competitions:room_detail' room.pk %}"
+             class="font-semibold text-brand-700 hover:text-brand-800 shrink-0">
+            View Room →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ah-card p-10 text-center">
+      <h3 class="text-base font-semibold text-slate-900">
+        {% if filters.view == 'my' %}
+          You haven't posted or joined any team rooms yet
+        {% else %}
+          No Looking For Team rooms match your filters
+        {% endif %}
+      </h3>
+      <p class="mt-1 text-sm text-slate-600">
+        Try adjusting your category filter or post a new competition &amp; team room to find teammates.
+      </p>
+      <div class="mt-5 flex justify-center gap-3">
+        <a href="{% url 'competitions:index' %}" class="ah-btn-secondary">Clear Filters</a>
+        <a href="{% url 'competitions:competition_create' %}" class="ah-btn-primary">Post Competition &amp; Room</a>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

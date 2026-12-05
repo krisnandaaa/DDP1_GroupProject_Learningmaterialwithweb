@@ -7,6 +7,7 @@ module.exports = {
     "./grade_tracker/**/*.py",
     "./question_bank/**/*.py",
     "./practice/**/*.py",
+    "./competitions/**/*.py",
     "./dashboard/**/*.py",
   ],
   theme: {

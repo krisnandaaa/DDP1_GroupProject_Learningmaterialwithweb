@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'grade_tracker',
     'question_bank',
     'practice',
+    'competitions',
     'dashboard',
 ]
 

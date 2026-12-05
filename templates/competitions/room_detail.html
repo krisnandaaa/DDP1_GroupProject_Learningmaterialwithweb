@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}
+<nav class="text-xs text-slate-500 mb-0.5 flex items-center gap-1.5">
+  <a href="{% url 'competitions:index' %}" class="hover:text-slate-800">Team Finder</a>
+  <span>/</span>
+  <a href="{% url 'competitions:competition_detail' competition.pk %}" class="hover:text-slate-800 truncate max-w-xs">{{ competition.title }}</a>
+  <span>/</span>
+  <span class="text-slate-700 font-medium truncate">{{ room.title }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Left Column -->
+  <div class="lg:col-span-2 space-y-6">
+    <div class="ah-card p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'competitions:index' %}?category={{ competition.category }}"
+               class="ah-badge font-semibold {{ competition.category_badge_class }}">
+              {{ competition.get_category_display }}
+            </a>
+            <span class="ah-badge {% if room.status == 'OPEN' %}bg-emerald-50 text-emerald-700{% elif room.status == 'FULL' %}bg-amber-50 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+              {{ room.get_status_display }}
+            </span>
+          </div>
+
+          <h2 class="text-xl font-bold text-slate-900">{{ room.title }}</h2>
+          <p class="text-xs text-slate-500">
+            Competition:
+            <a href="{% url 'competitions:competition_detail' competition.pk %}" class="font-semibold text-brand-700 hover:text-brand-800">
+              {{ competition.title }}
+            </a>
+            {% if competition.registration_deadline %}
+              • Deadline {{ competition.registration_deadline|date:"d M Y" }}
+            {% endif %}
+          </p>
+        </div>
+
+        {% if can_manage %}
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="{% url 'competitions:room_update' room.pk %}" class="ah-btn-secondary px-3 py-1.5 text-xs">Edit</a>
+          <form method="post" action="{% url 'competitions:room_toggle_status' room.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="ah-btn-secondary px-3 py-1.5 text-xs">
+              {% if room.status == 'CLOSED' %}Reopen Room{% else %}Close Room{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'competitions:room_delete' room.pk %}"
+                onsubmit="return confirm('Delete this team room?');">
+            {% csrf_token %}
+            <button type="submit" class="ah-btn-danger px-3 py-1.5 text-xs">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Looking For Box -->
+      <div class="rounded-xl border border-slate-200 bg-brand-50 p-4 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">Looking For</p>
+        <p class="text-sm font-semibold text-slate-900">{{ room.looking_for_roles }}</p>
+        <p class="text-sm text-slate-700 whitespace-pre-line pt-1">{{ room.description }}</p>
+      </div>
+
+      {% if room.contact_info %}
+      <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
+        <span class="font-semibold text-slate-600 uppercase tracking-wide">Team Contact</span>
+        <span class="font-medium text-slate-900">{{ room.contact_info }}</span>
+      </div>
+      {% endif %}
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Room lead: <strong class="text-slate-800">{{ room.creator.display_name }}</strong></span>
+        <span>Posted {{ room.created_at|date:"d M Y, H:i" }}</span>
+      </div>
+    </div>
+
+    {% if can_manage and pending_requests %}
+    <!-- Pending Applications for Room Creator -->
+    <div class="ah-card p-6 space-y-4">
+      <h3 class="text-base font-semibold text-slate-900">
+        Pending Join Requests ({{ pending_requests|length }})
+      </h3>
+
+      <div class="space-y-3">
+        {% for req in pending_requests %}
+        <div class="rounded-lg border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900">{{ req.user.display_name }}</span>
+              {% if req.role_applied %}
+                <span class="ah-badge bg-brand-50 text-brand-700">{{ req.role_applied }}</span>
+              {% endif %}
+            </div>
+            {% if req.message %}
+              <p class="text-xs text-slate-600 whitespace-pre-line">{{ req.message }}</p>
+            {% endif %}
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <form method="post" action="{% url 'competitions:membership_decide' req.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="accept">
+              <button type="submit" class="ah-btn-primary px-3 py-1.5 text-xs">Accept</button>
+            </form>
+            <form method="post" action="{% url 'competitions:membership_decide' req.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reject">
+              <button type="submit" class="ah-btn-danger px-3 py-1.5 text-xs">Decline</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar Right Column -->
+  <div class="space-y-6">
+    <!-- Team Roster -->
+    <div class="ah-card p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900">Team Roster</h3>
+        <span class="ah-badge bg-slate-100 text-slate-700 tabular-nums">
+          {{ accepted_count }} / {{ room.max_members }}
+        </span>
+      </div>
+
+      <div class="space-y-2.5">
+        {% for member in accepted_members %}
+        <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 truncate">
+              {{ member.user.display_name }}
+              {% if member.user_id == room.creator_id %}
+                <span class="ml-1 text-[11px] font-medium text-brand-700">(Lead)</span>
+              {% endif %}
+            </p>
+            {% if member.role_applied %}
+              <p class="text-[11px] text-slate-500 truncate">{{ member.role_applied }}</p>
+            {% endif %}
+          </div>
+
+          {% if can_manage and member.user_id != room.creator_id %}
+            <form method="post" action="{% url 'competitions:membership_decide' member.pk %}"
+                  onsubmit="return confirm('Remove this member from the team?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove">
+              <button type="submit" class="text-[11px] font-medium text-red-600 hover:text-red-700">Remove</button>
+            </form>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if spots_left > 0 and room.status == 'OPEN' %}
+        <p class="text-xs text-emerald-700 font-medium">{{ spots_left }} spot{{ spots_left|pluralize }} still available</p>
+      {% endif %}
+    </div>
+
+    <!-- Join / Application Card -->
+    {% if not can_manage %}
+    <div class="ah-card p-5 space-y-4">
+      <h3 class="text-sm font-semibold text-slate-900">Join This Team</h3>
+
+      {% if user_membership %}
+        {% if user_membership.status == 'ACCEPTED' %}
+          <p class="text-xs text-emerald-700 font-medium">
+            You are an accepted member of this team{% if user_membership.role_applied %} as {{ user_membership.role_applied }}{% endif %}.
+          </p>
+          <form method="post" action="{% url 'competitions:room_leave' room.pk %}"
+                onsubmit="return confirm('Leave this team room?');">
+            {% csrf_token %}
+            <button type="submit" class="ah-btn-danger w-full text-xs">Leave Team</button>
+          </form>
+        {% elif user_membership.status == 'PENDING' %}
+          <p class="text-xs text-amber-700 font-medium">
+            Your join request is pending review by the team lead.
+          </p>
+          <form method="post" action="{% url 'competitions:room_leave' room.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="ah-btn-secondary w-full text-xs">Cancel Request</button>
+          </form>
+        {% else %}
+          <p class="text-xs text-slate-600">Your previous request to join this room was declined.</p>
+        {% endif %}
+      {% elif room.status == 'OPEN' and join_form %}
+        <form method="post" action="{% url 'competitions:room_apply' room.pk %}" class="space-y-3">
+          {% csrf_token %}
+          <div>
+            <label for="{{ join_form.role_applied.id_for_label }}" class="ah-label">Role You Can Fill</label>
+            {{ join_form.role_applied }}
+          </div>
+          <div>
+            <label for="{{ join_form.message.id_for_label }}" class="ah-label">Short Intro / Pitch</label>
+            {{ join_form.message }}
+          </div>
+          <button type="submit" class="ah-btn-primary w-full">Request to Join Team</button>
+        </form>
+      {% else %}
+        <p class="text-xs text-slate-600">
+          This room is currently <strong>{{ room.get_status_display }}</strong> and is not accepting new requests.
+        </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

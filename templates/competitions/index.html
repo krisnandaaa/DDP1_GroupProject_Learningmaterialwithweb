@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6"
+     x-data="{
+       selectedCategory: '{{ filters.category|escapejs }}',
+       selectedView: '{{ filters.view|escapejs }}',
+       submitFilters() {
+         this.$nextTick(() => {
+           htmx.trigger(this.$refs.filterForm, 'submitFilter');
+         });
+       },
+       setCategory(cat) {
+         this.selectedCategory = cat;
+         this.submitFilters();
+       },
+       setView(view) {
+         this.selectedView = view;
+         this.submitFilters();
+       }
+     }">
+
+  <!-- Top Header & Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <p class="text-sm text-slate-600">
+        Post competitions, open Looking For Team rooms, and filter by competition category (Tech, Business, Sports, E-Sports, and more).
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a href="{% url 'competitions:room_create' %}" class="ah-btn-secondary">
+        Open Team Room
+      </a>
+      <a href="{% url 'competitions:competition_create' %}" class="ah-btn-primary">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Post Competition &amp; Room
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter & Category Tag Bar -->
+  <form x-ref="filterForm"
+        hx-get="{% url 'competitions:index' %}"
+        hx-target="#board-results"
+        hx-push-url="true"
+        hx-indicator="#board-loading"
+        hx-trigger="submitFilter, change, keyup delay:300ms from:#comp-search-q"
+        method="get"
+        class="ah-card p-4 space-y-4">
+
+    <input type="hidden" name="category" x-model="selectedCategory">
+    <input type="hidden" name="view" x-model="selectedView">
+
+    <!-- View Mode Tabs + Loading indicator -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" @click="setView('rooms')"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+                :class="selectedView === 'rooms' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+          Looking For Team Rooms
+        </button>
+        <button type="button" @click="setView('competitions')"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+                :class="selectedView === 'competitions' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+          All Competitions
+        </button>
+        <button type="button" @click="setView('my')"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+                :class="selectedView === 'my' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'">
+          My Posts &amp; Teams
+        </button>
+      </div>
+
+      <span id="board-loading" class="htmx-indicator text-xs font-medium text-brand-700">
+        Updating...
+      </span>
+    </div>
+
+    <!-- Category Tag Pills -->
+    <div>
+      <p class="ah-label mb-2">Filter by Competition Type</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button"
+                @click="setCategory('')"
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition"
+                :class="selectedCategory === '' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+          <span>All Categories</span>
+          <span class="text-slate-400 tabular-nums">({{ total_rooms_count }})</span>
+        </button>
+        {% for pill in category_pills %}
+          <button type="button"
+                  @click="setCategory('{{ pill.code }}')"
+                  class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition"
+                  :class="selectedCategory === '{{ pill.code }}' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'">
+            <span>{{ pill.label }}</span>
+            <span class="text-slate-400 tabular-nums">({{ pill.count }})</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Search & Status Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+      <div class="lg:col-span-3">
+        <label for="comp-search-q" class="ah-label">Search</label>
+        <input type="search"
+               id="comp-search-q"
+               name="q"
+               value="{{ filters.q }}"
+               placeholder="Search competition, role needed (e.g. Backend, UI/UX, Jungler), or keywords..."
+               class="ah-input">
+      </div>
+      <div>
+        <label for="room-status-filter" class="ah-label">Room Status</label>
+        <select id="room-status-filter" name="status" class="ah-input">
+          <option value="">All statuses</option>
+          {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <!-- Results -->
+  <div id="board-results">
+    {% include "competitions/partials/board_results.html" %}
+  </div>
+</div>
+{% endblock %}
