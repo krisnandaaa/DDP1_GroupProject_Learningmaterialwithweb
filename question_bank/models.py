@@ -71,6 +71,11 @@ class ExamCollection(models.Model):
         null=True,
         blank=True,
     )
+    source_url = models.URLField(
+        max_length=500,
+        blank=True,
+        help_text='Optional online reference link (e.g. Google Drive PDF URL).',
+    )
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

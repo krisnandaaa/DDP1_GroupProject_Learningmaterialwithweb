@@ -20,6 +20,12 @@
         {% if question.topic %}
           <span class="ah-badge bg-slate-100 text-slate-700">{{ question.topic.name }}</span>
         {% endif %}
+        {% if question.collection.source_url %}
+          <a href="{{ question.collection.source_url }}" target="_blank" rel="noopener noreferrer"
+             class="ah-badge bg-slate-100 text-brand-700 hover:bg-brand-50 font-semibold">
+            Source PDF ↗
+          </a>
+        {% endif %}
       </div>
       <div class="flex items-center gap-2">
         <span class="ah-badge bg-slate-100 text-slate-600">{{ question.get_question_type_display }}</span>

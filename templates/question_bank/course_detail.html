@@ -30,11 +30,20 @@
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Available Collections</p>
         <div class="flex flex-wrap gap-2">
           {% for col in collections %}
-            <a href="{% url 'question_bank:course_detail' course.pk %}?collection={{ col.pk }}"
-               class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition {% if filters.collection == col.pk|stringformat:'s' %}border-brand-600 bg-brand-50 text-brand-700{% else %}border-slate-200 bg-white text-slate-700 hover:bg-slate-50{% endif %}">
-              <span>{{ col.title }}</span>
-              <span class="text-slate-400">({{ col.published_question_count }})</span>
-            </a>
+            <div class="inline-flex items-center rounded-lg border {% if filters.collection == col.pk|stringformat:'s' %}border-brand-600 bg-brand-50 text-brand-700{% else %}border-slate-200 bg-white text-slate-700{% endif %}">
+              <a href="{% url 'question_bank:course_detail' course.pk %}?collection={{ col.pk }}"
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:text-brand-700">
+                <span>{{ col.title }}</span>
+                <span class="text-slate-400">({{ col.published_question_count }})</span>
+              </a>
+              {% if col.source_url %}
+                <a href="{{ col.source_url }}" target="_blank" rel="noopener noreferrer"
+                   title="Open source PDF on Google Drive"
+                   class="border-l border-slate-200 px-2 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-50 rounded-r-lg">
+                  PDF ↗
+                </a>
+              {% endif %}
+            </div>
           {% endfor %}
         </div>
       </div>

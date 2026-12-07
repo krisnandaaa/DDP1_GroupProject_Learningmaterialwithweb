@@ -41,13 +41,14 @@ class ExamPDFUploadForm(forms.Form):
 class ExamCollectionForm(forms.ModelForm):
     class Meta:
         model = ExamCollection
-        fields = ('course', 'exam_type', 'year', 'semester', 'title', 'is_published')
+        fields = ('course', 'exam_type', 'year', 'semester', 'title', 'source_url', 'is_published')
         widgets = {
             'course': forms.Select(attrs={'class': INPUT_CSS}),
             'exam_type': forms.Select(attrs={'class': INPUT_CSS}),
             'year': forms.NumberInput(attrs={'class': INPUT_CSS, 'min': 1990, 'max': 2100}),
             'semester': forms.Select(attrs={'class': INPUT_CSS}),
             'title': forms.TextInput(attrs={'class': INPUT_CSS, 'placeholder': 'e.g. UTS 2025'}),
+            'source_url': forms.URLInput(attrs={'class': INPUT_CSS, 'placeholder': 'https://drive.google.com/... (optional)'}),
             'is_published': forms.CheckboxInput(
                 attrs={'class': 'h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600'}
             ),
