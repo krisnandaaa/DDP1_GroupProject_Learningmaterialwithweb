@@ -1,5 +1,5 @@
 """
-Django settings for Academic Hub.
+Django settings for studieasy.
 """
 
 import os
@@ -115,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:index'
-LOGOUT_REDIRECT_URL = 'accounts:login'
+LOGOUT_REDIRECT_URL = 'dashboard:index'
 
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Jakarta'

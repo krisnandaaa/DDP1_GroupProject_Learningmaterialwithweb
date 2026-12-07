@@ -14,5 +14,5 @@ class UserAdmin(BaseUserAdmin):
     list_display = ('username', 'email', 'role', 'is_staff', 'is_active')
     list_filter = ('role', 'is_staff', 'is_superuser', 'is_active')
     fieldsets = BaseUserAdmin.fieldsets + (
-        ('Academic Hub Role', {'fields': ('role',)}),
+        ('studieasy Role', {'fields': ('role',)}),
     )

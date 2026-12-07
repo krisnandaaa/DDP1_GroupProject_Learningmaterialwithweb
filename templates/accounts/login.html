@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}Sign In{% endblock %}
+{% block title %}Admin Login{% endblock %}
 
 {% block auth_content %}
 <div class="mx-auto w-full max-w-md">
   <div class="text-center mb-8">
-    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl se-brand-mark text-white">
       <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
       </svg>
     </div>
-    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Academic Hub</h1>
-    <p class="mt-1 text-sm text-slate-600">Sign in to manage your grades and practice exams</p>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">studieasy</h1>
+    <p class="mt-1 text-sm text-slate-600">Sign in as Admin to manage courses & question banks, or continue as Guest.</p>
   </div>
 
-  <div class="ah-card p-6 sm:p-8">
+  <div class="ah-card p-6 sm:p-8 space-y-5">
     <form method="post" class="space-y-4">
       {% csrf_token %}
       {% if form.non_field_errors %}
@@ -25,7 +25,7 @@
       {% endif %}
 
       <div>
-        <label for="{{ form.username.id_for_label }}" class="ah-label">Username</label>
+        <label for="{{ form.username.id_for_label }}" class="ah-label">Admin Username</label>
         {{ form.username }}
         {% if form.username.errors %}
           <p class="mt-1 text-xs text-red-600">{{ form.username.errors|striptags }}</p>
@@ -40,14 +40,16 @@
         {% endif %}
       </div>
 
-      <button type="submit" class="ah-btn-primary w-full py-2.5">Sign in</button>
+      <button type="submit" class="ah-btn-primary w-full py-2.5">Sign in as Admin</button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
-      New to Academic Hub?
-      <a href="{% url 'accounts:register' %}" class="font-medium text-brand-700 hover:text-brand-800">
-        Create a student account
-      </a>
+    <div class="se-divider">or</div>
+
+    <a href="{% url 'dashboard:index' %}" class="ah-btn-secondary w-full py-2.5">
+      Continue as Guest →
+    </a>
+    <p class="text-center text-xs text-slate-500">
+      Guest mode lets you explore Question Bank, Practice Generator, Grade Tracker, and Team Finder without logging in.
     </p>
   </div>
 </div>

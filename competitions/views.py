@@ -1,25 +1,29 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from accounts.permissions import is_admin_user
+from accounts.permissions import get_actor_user, is_admin_user
 from .forms import CompetitionForm, TeamJoinForm, TeamRoomForm
 from .models import Competition, TeamMembership, TeamRoom
 
 
 def _can_manage_competition(user, competition: Competition) -> bool:
+    if user is None:
+        return False
     return competition.created_by_id == user.id or is_admin_user(user)
 
 
 def _can_manage_room(user, room: TeamRoom) -> bool:
+    if user is None:
+        return False
     return room.creator_id == user.id or is_admin_user(user)
 
 
-@login_required
 def competition_board(request):
+    actor = get_actor_user(request, create_guest=False)
     category = request.GET.get('category', '').strip().upper()
     valid_categories = {code for code, _ in Competition.CATEGORY_CHOICES}
     if category not in valid_categories:
@@ -67,10 +71,14 @@ def competition_board(request):
     )
 
     if view_mode == 'my':
-        rooms_qs = rooms_qs.filter(
-            Q(creator=request.user) | Q(memberships__user=request.user)
-        ).distinct()
-        competitions_qs = competitions_qs.filter(created_by=request.user)
+        if actor is None:
+            rooms_qs = rooms_qs.none()
+            competitions_qs = competitions_qs.none()
+        else:
+            rooms_qs = rooms_qs.filter(
+                Q(creator=actor) | Q(memberships__user=actor)
+            ).distinct()
+            competitions_qs = competitions_qs.filter(created_by=actor)
 
     if category:
         rooms_qs = rooms_qs.filter(competition__category=category)
@@ -128,7 +136,6 @@ def competition_board(request):
     return render(request, 'competitions/index.html', ctx)
 
 
-@login_required
 def competition_create(request):
     if request.method == 'POST':
         open_room = request.POST.get('open_room') == 'on'
@@ -139,19 +146,20 @@ def competition_create(request):
         room_valid = room_form.is_valid() if open_room else True
 
         if comp_valid and room_valid:
+            actor = get_actor_user(request, create_guest=True)
             with transaction.atomic():
                 competition = comp_form.save(commit=False)
-                competition.created_by = request.user
+                competition.created_by = actor
                 competition.save()
 
                 if open_room:
                     room = room_form.save(commit=False)
                     room.competition = competition
-                    room.creator = request.user
+                    room.creator = actor
                     room.save()
                     TeamMembership.objects.create(
                         room=room,
-                        user=request.user,
+                        user=actor,
                         role_applied='Team Lead',
                         status=TeamMembership.STATUS_ACCEPTED,
                     )
@@ -181,8 +189,8 @@ def competition_create(request):
     )
 
 
-@login_required
 def competition_detail(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     competition = get_object_or_404(Competition.objects.select_related('created_by'), pk=pk)
     rooms = (
         competition.rooms.select_related('creator')
@@ -201,16 +209,16 @@ def competition_detail(request, pk: int):
         {
             'competition': competition,
             'rooms': rooms,
-            'can_manage': _can_manage_competition(request.user, competition),
+            'can_manage': _can_manage_competition(actor, competition),
             'page_title': competition.title,
         },
     )
 
 
-@login_required
 def competition_update(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     competition = get_object_or_404(Competition, pk=pk)
-    if not _can_manage_competition(request.user, competition):
+    if not _can_manage_competition(actor, competition):
         raise PermissionDenied('You do not have permission to edit this competition.')
 
     if request.method == 'POST':
@@ -235,11 +243,11 @@ def competition_update(request, pk: int):
     )
 
 
-@login_required
 @require_POST
 def competition_delete(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     competition = get_object_or_404(Competition, pk=pk)
-    if not _can_manage_competition(request.user, competition):
+    if not _can_manage_competition(actor, competition):
         raise PermissionDenied('You do not have permission to delete this competition.')
     title = competition.title
     competition.delete()
@@ -247,7 +255,6 @@ def competition_delete(request, pk: int):
     return redirect('competitions:index')
 
 
-@login_required
 def room_create(request, competition_id: int | None = None):
     locked_competition = None
     if competition_id is not None:
@@ -258,15 +265,16 @@ def room_create(request, competition_id: int | None = None):
     if request.method == 'POST':
         form = TeamRoomForm(request.POST, include_competition=include_comp)
         if form.is_valid():
+            actor = get_actor_user(request, create_guest=True)
             with transaction.atomic():
                 room = form.save(commit=False)
                 if locked_competition is not None:
                     room.competition = locked_competition
-                room.creator = request.user
+                room.creator = actor
                 room.save()
                 TeamMembership.objects.create(
                     room=room,
-                    user=request.user,
+                    user=actor,
                     role_applied='Team Lead',
                     status=TeamMembership.STATUS_ACCEPTED,
                 )
@@ -288,8 +296,8 @@ def room_create(request, competition_id: int | None = None):
     )
 
 
-@login_required
 def room_detail(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     room = get_object_or_404(
         TeamRoom.objects.select_related('competition', 'creator'),
         pk=pk,
@@ -298,8 +306,8 @@ def room_detail(request, pk: int):
     accepted_members = [m for m in memberships if m.status == TeamMembership.STATUS_ACCEPTED]
     pending_requests = [m for m in memberships if m.status == TeamMembership.STATUS_PENDING]
 
-    user_membership = next((m for m in memberships if m.user_id == request.user.id), None)
-    can_manage = _can_manage_room(request.user, room)
+    user_membership = next((m for m in memberships if actor and m.user_id == actor.id), None)
+    can_manage = _can_manage_room(actor, room)
     join_form = TeamJoinForm() if (user_membership is None and not can_manage) else None
 
     return render(
@@ -320,10 +328,10 @@ def room_detail(request, pk: int):
     )
 
 
-@login_required
 def room_update(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     room = get_object_or_404(TeamRoom.objects.select_related('competition'), pk=pk)
-    if not _can_manage_room(request.user, room):
+    if not _can_manage_room(actor, room):
         raise PermissionDenied('You do not have permission to edit this room.')
 
     if request.method == 'POST':
@@ -351,11 +359,11 @@ def room_update(request, pk: int):
     )
 
 
-@login_required
 @require_POST
 def room_delete(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     room = get_object_or_404(TeamRoom, pk=pk)
-    if not _can_manage_room(request.user, room):
+    if not _can_manage_room(actor, room):
         raise PermissionDenied('You do not have permission to delete this room.')
     title = room.title
     room.delete()
@@ -363,11 +371,11 @@ def room_delete(request, pk: int):
     return redirect('competitions:index')
 
 
-@login_required
 @require_POST
 def room_toggle_status(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     room = get_object_or_404(TeamRoom, pk=pk)
-    if not _can_manage_room(request.user, room):
+    if not _can_manage_room(actor, room):
         raise PermissionDenied('You do not have permission to change room status.')
 
     if room.status == TeamRoom.STATUS_CLOSED:
@@ -382,12 +390,12 @@ def room_toggle_status(request, pk: int):
     return redirect('competitions:room_detail', pk=room.pk)
 
 
-@login_required
 @require_POST
 def room_apply(request, pk: int):
+    actor = get_actor_user(request, create_guest=True)
     room = get_object_or_404(TeamRoom, pk=pk)
 
-    if room.creator_id == request.user.id:
+    if room.creator_id == actor.id:
         messages.info(request, 'You are already the creator of this room.')
         return redirect('competitions:room_detail', pk=room.pk)
 
@@ -395,7 +403,7 @@ def room_apply(request, pk: int):
         messages.error(request, 'This room is no longer accepting new members.')
         return redirect('competitions:room_detail', pk=room.pk)
 
-    existing = TeamMembership.objects.filter(room=room, user=request.user).first()
+    existing = TeamMembership.objects.filter(room=room, user=actor).first()
     if existing is not None:
         messages.info(request, f'Your current status for this room is: {existing.get_status_display()}.')
         return redirect('competitions:room_detail', pk=room.pk)
@@ -404,7 +412,7 @@ def room_apply(request, pk: int):
     if form.is_valid():
         membership = form.save(commit=False)
         membership.room = room
-        membership.user = request.user
+        membership.user = actor
         membership.status = TeamMembership.STATUS_PENDING
         membership.save()
         messages.success(request, 'Your join request has been sent to the team lead.')
@@ -413,15 +421,17 @@ def room_apply(request, pk: int):
     return redirect('competitions:room_detail', pk=room.pk)
 
 
-@login_required
 @require_POST
 def room_leave(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
+    if actor is None:
+        raise Http404('Membership not found.')
     room = get_object_or_404(TeamRoom, pk=pk)
-    if room.creator_id == request.user.id:
+    if room.creator_id == actor.id:
         messages.error(request, 'The room creator cannot leave. Edit, close, or delete the room instead.')
         return redirect('competitions:room_detail', pk=room.pk)
 
-    membership = get_object_or_404(TeamMembership, room=room, user=request.user)
+    membership = get_object_or_404(TeamMembership, room=room, user=actor)
     if membership.status == TeamMembership.STATUS_REJECTED:
         messages.error(request, 'Rejected applications cannot be modified.')
         return redirect('competitions:room_detail', pk=room.pk)
@@ -433,12 +443,12 @@ def room_leave(request, pk: int):
     return redirect('competitions:room_detail', pk=room.pk)
 
 
-@login_required
 @require_POST
 def membership_decide(request, pk: int):
+    actor = get_actor_user(request, create_guest=False)
     membership = get_object_or_404(TeamMembership.objects.select_related('room', 'user'), pk=pk)
     room = membership.room
-    if not _can_manage_room(request.user, room):
+    if not _can_manage_room(actor, room):
         raise PermissionDenied('Only the room creator can manage members.')
 
     action = request.POST.get('action', '').strip().lower()

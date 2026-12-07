@@ -1,20 +1,21 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from accounts.permissions import admin_required
+from accounts.permissions import admin_required, get_actor_user
 from .forms import GlobalCourseForm, UserCourseForm
 from .models import Course, UserCourse
 
 
-@login_required
 def my_courses_list(request):
+    actor = get_actor_user(request, create_guest=False)
     user_courses = (
-        UserCourse.objects.filter(user=request.user)
+        UserCourse.objects.filter(user=actor)
         .select_related('global_course')
         .order_by('-is_active', 'semester_order', 'code')
+        if actor
+        else UserCourse.objects.none()
     )
     global_courses = Course.objects.filter(is_active=True).order_by('code')
     tracked_global_ids = set(
@@ -32,9 +33,9 @@ def my_courses_list(request):
     )
 
 
-@login_required
 def user_course_create(request):
-    profile = getattr(request.user, 'profile', None)
+    actor = get_actor_user(request, create_guest=(request.method == 'POST'))
+    profile = getattr(actor, 'profile', None) if actor else None
     initial = {}
     if profile and profile.current_semester:
         initial['semester'] = profile.current_semester
@@ -56,7 +57,7 @@ def user_course_create(request):
         if form.is_valid():
             with transaction.atomic():
                 course = form.save(commit=False)
-                course.user = request.user
+                course.user = actor
                 course.save()
             messages.success(request, f'Added "{course.code} — {course.name}" to your courses.')
             next_url = request.POST.get('next')
@@ -83,9 +84,11 @@ def user_course_create(request):
     )
 
 
-@login_required
 def user_course_update(request, pk: int):
-    course = get_object_or_404(UserCourse, pk=pk, user=request.user)
+    actor = get_actor_user(request, create_guest=False)
+    if actor is None:
+        raise Http404('Course not found.')
+    course = get_object_or_404(UserCourse, pk=pk, user=actor)
     if request.method == 'POST':
         form = UserCourseForm(request.POST, instance=course)
         if form.is_valid():
@@ -114,17 +117,18 @@ def user_course_update(request, pk: int):
     )
 
 
-@login_required
 @require_POST
 def user_course_delete(request, pk: int):
-    course = get_object_or_404(UserCourse, pk=pk, user=request.user)
+    actor = get_actor_user(request, create_guest=False)
+    if actor is None:
+        raise Http404('Course not found.')
+    course = get_object_or_404(UserCourse, pk=pk, user=actor)
     label = f'{course.code} — {course.name}'
     course.delete()
     messages.success(request, f'Removed "{label}" from your tracked courses.')
     return redirect('courses:my_courses')
 
 
-@login_required
 def global_course_meta(request, pk: int):
     course = get_object_or_404(Course, pk=pk, is_active=True)
     return JsonResponse(

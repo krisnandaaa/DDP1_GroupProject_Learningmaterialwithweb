@@ -1,9 +1,10 @@
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from accounts.permissions import get_actor_user
 from courses.models import UserCourse
 from .forms import AssessmentComponentForm, TargetScoreForm
 from .models import AssessmentComponent, GradeCourse
@@ -50,6 +51,13 @@ def _build_course_workspace_context(user_course: UserCourse, component_form=None
     }
 
 
+def _get_actor_user_course(request, course_id: int) -> UserCourse:
+    actor = get_actor_user(request, create_guest=False)
+    if actor is None:
+        raise Http404('Course not found.')
+    return get_object_or_404(UserCourse, pk=course_id, user=actor)
+
+
 def _render_workspace_or_redirect(request, user_course: UserCourse, component_form=None):
     ctx = _build_course_workspace_context(user_course, component_form=component_form)
     if request.headers.get('HX-Request'):
@@ -57,9 +65,9 @@ def _render_workspace_or_redirect(request, user_course: UserCourse, component_fo
     return redirect('grade_tracker:course_detail', course_id=user_course.pk)
 
 
-@login_required
 def grade_tracker_index(request):
-    overview = calculate_user_gpa_overview(request.user)
+    actor = get_actor_user(request, create_guest=False)
+    overview = calculate_user_gpa_overview(actor)
     return render(
         request,
         'grade_tracker/index.html',
@@ -70,18 +78,16 @@ def grade_tracker_index(request):
     )
 
 
-@login_required
 def course_grade_detail(request, course_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     ctx = _build_course_workspace_context(user_course)
     ctx['page_title'] = f'{user_course.code} — Grade Tracker'
     return render(request, 'grade_tracker/course_detail.html', ctx)
 
 
-@login_required
 @require_POST
 def update_target_score(request, course_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
     form = TargetScoreForm(request.POST, instance=grade_course)
     if form.is_valid():
@@ -93,10 +99,9 @@ def update_target_score(request, course_id: int):
     return _render_workspace_or_redirect(request, user_course)
 
 
-@login_required
 @require_POST
 def add_component(request, course_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
     form = AssessmentComponentForm(request.POST)
     if form.is_valid():
@@ -116,10 +121,9 @@ def add_component(request, course_id: int):
     return redirect('grade_tracker:course_detail', course_id=user_course.pk)
 
 
-@login_required
 @require_POST
 def update_component(request, course_id: int, component_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
     component = get_object_or_404(AssessmentComponent, pk=component_id, grade_course=grade_course)
     form = AssessmentComponentForm(request.POST, instance=component)
@@ -132,10 +136,9 @@ def update_component(request, course_id: int, component_id: int):
     return _render_workspace_or_redirect(request, user_course)
 
 
-@login_required
 @require_POST
 def delete_component(request, course_id: int, component_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
     component = get_object_or_404(AssessmentComponent, pk=component_id, grade_course=grade_course)
     component.delete()
@@ -144,10 +147,9 @@ def delete_component(request, course_id: int, component_id: int):
     return _render_workspace_or_redirect(request, user_course)
 
 
-@login_required
 @require_POST
 def what_if_simulate(request, course_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
     components = list(grade_course.components.all())
 
@@ -179,10 +181,9 @@ def what_if_simulate(request, course_id: int):
     )
 
 
-@login_required
 @require_POST
 def update_course_scale(request, course_id: int):
-    user_course = get_object_or_404(UserCourse, pk=course_id, user=request.user)
+    user_course = _get_actor_user_course(request, course_id)
     grade_course = ensure_grade_course(user_course)
 
     if request.POST.get('reset_default') == '1':

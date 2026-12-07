@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
@@ -23,7 +22,6 @@ from .services import validate_and_extract_pdf
 # Student-Facing Question Bank Views
 # ---------------------------------------------------------------------------
 
-@login_required
 def question_bank_index(request):
     if request.GET.get('admin_mode') == '1' and is_admin_user(request.user):
         return redirect('question_bank:admin_manage')
@@ -57,7 +55,6 @@ def question_bank_index(request):
     )
 
 
-@login_required
 def course_question_bank(request, course_id: int):
     course = get_object_or_404(Course, pk=course_id, is_active=True)
     collections = (
@@ -139,7 +136,6 @@ def course_question_bank(request, course_id: int):
     return render(request, 'question_bank/course_detail.html', ctx)
 
 
-@login_required
 def question_detail(request, question_id: int):
     qs = Question.objects.select_related('collection__course', 'topic').prefetch_related('options', 'images')
     if is_admin_user(request.user):

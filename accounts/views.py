@@ -15,7 +15,7 @@ class UserLoginView(LoginView):
 
 
 class UserLogoutView(LogoutView):
-    next_page = 'accounts:login'
+    next_page = 'dashboard:index'
 
 
 def register_view(request):
@@ -29,7 +29,7 @@ def register_view(request):
                 user = form.save()
                 UserProfile.objects.get_or_create(user=user)
             login(request, user)
-            messages.success(request, f'Welcome to Academic Hub, {user.display_name}!')
+            messages.success(request, f'Welcome to studieasy, {user.display_name}!')
             return redirect('dashboard:index')
     else:
         form = StudentRegistrationForm()

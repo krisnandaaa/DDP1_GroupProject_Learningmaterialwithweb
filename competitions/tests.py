@@ -22,10 +22,10 @@ class CompetitionAndTeamFinderTests(TestCase):
             password='Password123!',
         )
 
-    def test_anonymous_user_redirected_to_login(self):
+    def test_guest_user_can_access_team_finder_board(self):
         resp = self.client.get(reverse('competitions:index'))
-        self.assertEqual(resp.status_code, 302)
-        self.assertIn('/accounts/login/', resp['Location'])
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Competition')
 
     def test_post_competition_with_initial_room(self):
         self.client.force_login(self.alice)

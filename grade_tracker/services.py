@@ -338,6 +338,16 @@ def clone_scale_for_course(grade_course: GradeCourse, rules_data: list[tuple[str
 
 def calculate_user_gpa_overview(user) -> dict:
     """Calculate overall GPA and semester-by-semester GPA trends from completed credit courses."""
+    if user is None:
+        return {
+            'overall_gpa': None,
+            'completed_courses_count': 0,
+            'total_credits_completed': 0,
+            'trend_labels': [],
+            'trend_gpas': [],
+            'course_rows': [],
+        }
+
     user_courses = (
         UserCourse.objects.filter(user=user)
         .select_related('grade_course__grade_scale')

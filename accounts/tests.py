@@ -4,17 +4,57 @@ from accounts.models import User
 
 
 class AuthenticationAndRoleTests(TestCase):
-    def test_anonymous_user_redirected_to_login(self):
-        protected_urls = [
+    def test_guest_user_can_browse_public_pages_without_login(self):
+        guest_urls = [
             reverse('dashboard:index'),
             reverse('courses:my_courses'),
             reverse('grade_tracker:index'),
             reverse('question_bank:index'),
             reverse('practice:generator'),
             reverse('practice:history'),
+            reverse('competitions:index'),
+        ]
+        for url in guest_urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f'Expected 200 for {url}')
+            self.assertContains(resp, 'studieasy')
+            self.assertContains(resp, 'Admin Login')
+
+    def test_guest_session_can_create_and_isolate_course(self):
+        resp = self.client.post(
+            reverse('courses:user_course_create'),
+            {
+                'code': 'CS101',
+                'name': 'Intro to Programming',
+                'credits': 3,
+                'semester': '2025/2026 - Odd',
+                'semester_order': 1,
+                'is_active': 'on',
+            },
+        )
+        self.assertRedirects(resp, reverse('courses:my_courses'))
+        dash_resp = self.client.get(reverse('dashboard:index'))
+        self.assertContains(dash_resp, 'CS101')
+
+        # Another anonymous browser session must not see the first guest's course
+        other_client = self.client_class()
+        other_dash = other_client.get(reverse('dashboard:index'))
+        self.assertNotContains(other_dash, 'CS101')
+
+    def test_login_page_offers_admin_login_and_guest_option(self):
+        resp = self.client.get(reverse('accounts:login'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'studieasy')
+        self.assertContains(resp, 'Sign in as Admin')
+        self.assertContains(resp, 'Continue as Guest')
+
+    def test_admin_routes_require_login_for_guests(self):
+        admin_urls = [
+            reverse('courses:global_manage'),
+            reverse('question_bank:admin_manage'),
             reverse('accounts:settings'),
         ]
-        for url in protected_urls:
+        for url in admin_urls:
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 302)
             self.assertIn('/accounts/login/', resp['Location'])

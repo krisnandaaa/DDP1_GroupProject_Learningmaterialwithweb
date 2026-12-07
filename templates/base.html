@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}{{ page_title|default:"Academic Hub" }}{% endblock %} — Academic Hub</title>
+  <title>{% block title %}{{ page_title|default:"studieasy" }}{% endblock %} — studieasy</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/studieasy.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'vendor/chart.umd.js' %}" defer></script>
@@ -15,7 +16,7 @@
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
       x-data="{ mobileMenuOpen: false, sidebarCollapsed: false }">
 
-{% if user.is_authenticated %}
+{% if not is_auth_page %}
   <div class="min-h-screen flex bg-slate-50">
     <!-- Mobile backdrop -->
     <div x-show="mobileMenuOpen"

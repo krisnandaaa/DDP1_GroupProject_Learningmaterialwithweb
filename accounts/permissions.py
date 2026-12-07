@@ -1,7 +1,53 @@
 from functools import wraps
+from uuid import uuid4
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
+
+
+GUEST_SESSION_KEY = 'guest_user_id'
+
+
+def get_actor_user(request, create_guest: bool = False):
+    """Return the authenticated user or a session-scoped guest user.
+
+    When ``create_guest`` is False, anonymous visitors without an existing
+    guest session receive ``None`` so read-only GET requests avoid DB writes.
+    """
+    user = getattr(request, 'user', None)
+    if user and user.is_authenticated:
+        return user
+
+    from accounts.models import User, UserProfile
+
+    guest_id = request.session.get(GUEST_SESSION_KEY)
+    if guest_id:
+        guest = User.objects.filter(
+            pk=guest_id,
+            is_active=True,
+            role=User.ROLE_STUDENT,
+        ).first()
+        if guest is not None:
+            return guest
+
+    if not create_guest:
+        return None
+
+    token = uuid4().hex[:10]
+    with transaction.atomic():
+        guest = User(
+            username=f'guest_{token}',
+            email=f'guest_{token}@guest.studieasy.local',
+            first_name='Guest',
+            role=User.ROLE_STUDENT,
+        )
+        guest.set_unusable_password()
+        guest.save()
+        UserProfile.objects.get_or_create(user=guest)
+
+    request.session[GUEST_SESSION_KEY] = guest.pk
+    return guest
 
 
 def is_admin_user(user) -> bool:

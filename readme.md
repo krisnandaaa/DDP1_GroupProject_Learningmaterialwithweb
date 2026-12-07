@@ -1,6 +1,6 @@
-# Academic Hub
+# studieasy
 
-Academic Hub is a Django + PostgreSQL academic management and centralized question bank platform designed for university students and academic administrators.
+studieasy is a simple, focused academic workspace and centralized question bank platform designed for university students (accessible directly in Guest mode) and academic administrators.
 
 ## Features
 

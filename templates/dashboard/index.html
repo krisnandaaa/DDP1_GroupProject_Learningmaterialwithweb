@@ -3,62 +3,109 @@
 {% block content %}
 <div class="space-y-6">
   <!-- Welcome Section -->
-  <section class="ah-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <section class="se-hero p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">
-        {% if profile.current_semester %}{{ profile.current_semester }}{% else %}Academic Overview{% endif %}
-      </p>
-      <h2 class="mt-1 text-xl font-bold text-slate-900">
-        Welcome back, {{ user.display_name }}
-      </h2>
-      <p class="mt-1 text-sm text-slate-600">
-        Track your assessment progress, plan target grades, and practice with past examination questions.
-      </p>
+      {% if is_guest_user %}
+        <span class="se-pill-guest mb-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          studieasy • Guest Workspace
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          Study smarter, without the clutter
+        </h2>
+        <p class="mt-1.5 text-sm text-slate-600 max-w-xl">
+          Browse past exam questions, generate random practice sets, and plan your target grades — no login required.
+        </p>
+      {% else %}
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">
+          {% if profile.current_semester %}{{ profile.current_semester }}{% else %}studieasy Overview{% endif %}
+        </p>
+        <h2 class="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          Welcome back, {{ user.display_name }}
+        </h2>
+        <p class="mt-1 text-sm text-slate-600 max-w-xl">
+          Track your assessment progress, plan target grades, and practice with past examination questions.
+        </p>
+      {% endif %}
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
-      <a href="{% url 'courses:user_course_create' %}" class="ah-btn-primary">
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        Add Course
-      </a>
-      <a href="{% url 'grade_tracker:index' %}" class="ah-btn-secondary">Grade Tracker</a>
-      <a href="{% url 'question_bank:index' %}" class="ah-btn-secondary">Question Bank</a>
-      <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Set</a>
+      {% if is_guest_user %}
+        <a href="{% url 'question_bank:index' %}" class="ah-btn-primary">Browse Question Bank</a>
+        <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Generator</a>
+        <a href="{% url 'courses:user_course_create' %}" class="ah-btn-secondary">Add Course</a>
+      {% else %}
+        <a href="{% url 'courses:user_course_create' %}" class="ah-btn-primary">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Add Course
+        </a>
+        <a href="{% url 'grade_tracker:index' %}" class="ah-btn-secondary">Grade Tracker</a>
+        <a href="{% url 'question_bank:index' %}" class="ah-btn-secondary">Question Bank</a>
+        <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Set</a>
+      {% endif %}
     </div>
   </section>
 
   <!-- Summary Cards -->
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="ah-card p-5">
-      <p class="text-xs font-medium text-slate-500">Active Courses</p>
-      <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ active_courses_count }}</p>
-      <p class="mt-1 text-xs text-slate-500">Currently tracked this term</p>
-    </div>
+  {% if course_summaries %}
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="ah-card p-5">
+        <p class="text-xs font-medium text-slate-500">Active Courses</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ active_courses_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Currently tracked this term</p>
+      </div>
 
-    <div class="ah-card p-5">
-      <p class="text-xs font-medium text-slate-500">Completed Courses</p>
-      <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ completed_courses_count }}</p>
-      <p class="mt-1 text-xs text-slate-500">100% graded weight</p>
-    </div>
+      <div class="ah-card p-5">
+        <p class="text-xs font-medium text-slate-500">Completed Courses</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ completed_courses_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">100% graded weight</p>
+      </div>
 
-    <div class="ah-card p-5">
-      <p class="text-xs font-medium text-slate-500">Overall GPA</p>
-      <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
-        {% if overall_gpa is not None %}{{ overall_gpa|floatformat:2 }}{% else %}—{% endif %}
-      </p>
-      <p class="mt-1 text-xs text-slate-500">
-        {% if overall_gpa is not None %}Weighted by course credits{% else %}Complete a course to calculate{% endif %}
-      </p>
-    </div>
+      <div class="ah-card p-5">
+        <p class="text-xs font-medium text-slate-500">Overall GPA</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+          {% if overall_gpa is not None %}{{ overall_gpa|floatformat:2 }}{% else %}—{% endif %}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          {% if overall_gpa is not None %}Weighted by course credits{% else %}Complete a course to calculate{% endif %}
+        </p>
+      </div>
 
-    <div class="ah-card p-5">
-      <p class="text-xs font-medium text-slate-500">Practice Sets</p>
-      <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
-      <p class="mt-1 text-xs text-slate-500">Saved in your history</p>
-    </div>
-  </section>
+      <div class="ah-card p-5">
+        <p class="text-xs font-medium text-slate-500">Practice Sets</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Saved in your history</p>
+      </div>
+    </section>
+  {% else %}
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-medium text-slate-500">Course Library</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ public_courses_count }}</p>
+        <p class="mt-1 text-xs text-brand-700 font-medium">Explore catalog →</p>
+      </a>
+
+      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-medium text-slate-500">Published Questions</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ public_questions_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Ready for exam practice</p>
+      </a>
+
+      <a href="{% url 'practice:history' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-medium text-slate-500">Your Practice Sets</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Saved in this session</p>
+      </a>
+
+      <a href="{% url 'competitions:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-medium text-slate-500">Open Team Rooms</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ open_rooms_count }}</p>
+        <p class="mt-1 text-xs text-brand-700 font-medium">Find teammates →</p>
+      </a>
+    </section>
+  {% endif %}
 
   {% if course_summaries %}
     <!-- Performance Charts -->
@@ -108,7 +155,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {% for item in course_summaries %}
           <a href="{% url 'grade_tracker:course_detail' item.course.pk %}"
-             class="ah-card p-5 block transition hover:border-brand-300 hover:shadow-sm">
+             class="ah-card se-card-hover p-5 block">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <span class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ item.course.code }}</span>
@@ -171,7 +218,7 @@
     </section>
   {% else %}
     <!-- Empty state -->
-    <section class="ah-card p-10 text-center">
+    <section class="ah-card p-8 sm:p-10 text-center">
       <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -179,11 +226,12 @@
       </div>
       <h3 class="mt-4 text-base font-semibold text-slate-900">Your academic workspace is ready</h3>
       <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
-        Add your first course to start tracking weighted assessments, calculating target exam scores, and monitoring GPA progress.
+        Add a course to calculate target exam scores and monitor GPA, or dive straight into the Question Bank.
       </p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <a href="{% url 'courses:user_course_create' %}" class="ah-btn-primary">Add Your First Course</a>
         <a href="{% url 'question_bank:index' %}" class="ah-btn-secondary">Browse Question Bank</a>
+        <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Generate Practice Set</a>
       </div>
     </section>
   {% endif %}

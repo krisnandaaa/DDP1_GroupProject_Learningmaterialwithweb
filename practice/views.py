@@ -1,8 +1,9 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from accounts.permissions import get_actor_user
 from courses.models import Course
 from question_bank.models import Topic
 from .forms import PracticeGeneratorForm
@@ -10,7 +11,14 @@ from .models import PracticeSet, PracticeSetItem
 from .services import generate_random_practice_set, get_eligible_questions_queryset
 
 
-@login_required
+def _get_actor_practice_set(request, set_id: int, queryset=None) -> PracticeSet:
+    actor = get_actor_user(request, create_guest=False)
+    if actor is None:
+        raise Http404('Practice set not found.')
+    qs = queryset if queryset is not None else PracticeSet.objects
+    return get_object_or_404(qs, pk=set_id, user=actor)
+
+
 def practice_generator_view(request):
     initial_course_id = request.GET.get('course')
     initial = {}
@@ -23,8 +31,9 @@ def practice_generator_view(request):
         form = PracticeGeneratorForm(request.POST)
         if form.is_valid():
             try:
+                actor = get_actor_user(request, create_guest=True)
                 result = generate_random_practice_set(
-                    user=request.user,
+                    user=actor,
                     course=form.cleaned_data['course'],
                     requested_count=form.cleaned_data['question_count'],
                     exam_types=form.cleaned_data['exam_types'],
@@ -57,7 +66,6 @@ def practice_generator_view(request):
     )
 
 
-@login_required
 def course_topics_options(request):
     """HTMX endpoint returning topic <option>s and available question count for selected course."""
     course_id = request.GET.get('course', '').strip()
@@ -81,9 +89,13 @@ def course_topics_options(request):
     )
 
 
-@login_required
 def practice_history_view(request):
-    practice_sets = PracticeSet.objects.filter(user=request.user).select_related('course').order_by('-created_at')
+    actor = get_actor_user(request, create_guest=False)
+    practice_sets = (
+        PracticeSet.objects.filter(user=actor).select_related('course').order_by('-created_at')
+        if actor
+        else PracticeSet.objects.none()
+    )
     return render(
         request,
         'practice/history.html',
@@ -94,12 +106,11 @@ def practice_history_view(request):
     )
 
 
-@login_required
 def practice_detail_view(request, set_id: int):
-    practice_set = get_object_or_404(
-        PracticeSet.objects.prefetch_related('items__source_question__images'),
-        pk=set_id,
-        user=request.user,
+    practice_set = _get_actor_practice_set(
+        request,
+        set_id,
+        queryset=PracticeSet.objects.prefetch_related('items__source_question__images'),
     )
     items = list(practice_set.items.all())
     reviewed_count = sum(1 for item in items if item.is_reviewed)
@@ -115,10 +126,9 @@ def practice_detail_view(request, set_id: int):
     )
 
 
-@login_required
 @require_POST
 def practice_item_update(request, set_id: int, item_id: int):
-    practice_set = get_object_or_404(PracticeSet, pk=set_id, user=request.user)
+    practice_set = _get_actor_practice_set(request, set_id)
     item = get_object_or_404(PracticeSetItem, pk=item_id, practice_set=practice_set)
 
     if 'user_answer' in request.POST:
@@ -134,19 +144,17 @@ def practice_item_update(request, set_id: int, item_id: int):
     return redirect('practice:detail', set_id=practice_set.pk)
 
 
-@login_required
 @require_POST
 def practice_toggle_complete(request, set_id: int):
-    practice_set = get_object_or_404(PracticeSet, pk=set_id, user=request.user)
+    practice_set = _get_actor_practice_set(request, set_id)
     practice_set.is_completed = not practice_set.is_completed
     practice_set.save(update_fields=['is_completed'])
     return redirect('practice:detail', set_id=practice_set.pk)
 
 
-@login_required
 @require_POST
 def practice_delete(request, set_id: int):
-    practice_set = get_object_or_404(PracticeSet, pk=set_id, user=request.user)
+    practice_set = _get_actor_practice_set(request, set_id)
     title = practice_set.title
     practice_set.delete()
     messages.success(request, f'Deleted practice set "{title}" from your history.')
