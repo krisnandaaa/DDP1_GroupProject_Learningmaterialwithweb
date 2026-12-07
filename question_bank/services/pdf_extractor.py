@@ -3,7 +3,6 @@ from pathlib import Path
 import re
 from django.conf import settings
 from django.core.exceptions import ValidationError
-import pymupdf
 
 
 QUESTION_START_RE = re.compile(
@@ -51,6 +50,11 @@ def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
     # Verify PDF magic bytes rather than trusting client-supplied Content-Type
     if not raw_bytes.lstrip().startswith(b'%PDF-'):
         raise ValidationError('File content does not match a valid PDF signature (%PDF-).')
+
+    try:
+        import pymupdf
+    except ImportError as exc:
+        raise ValidationError('PyMuPDF is required for PDF extraction. Install it via pip install pymupdf.') from exc
 
     try:
         doc = pymupdf.open(stream=raw_bytes, filetype='pdf')

@@ -1,119 +1,237 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="space-y-6">
-  <!-- Welcome Section -->
-  <section class="se-hero p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-    <div>
-      {% if is_guest_user %}
-        <span class="se-pill-guest mb-2">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          studieasy • Guest Workspace
-        </span>
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Study smarter, without the clutter
-        </h2>
-        <p class="mt-1.5 text-sm text-slate-600 max-w-xl">
-          Browse past exam questions, generate random practice sets, and plan your target grades — no login required.
-        </p>
-      {% else %}
-        <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">
-          {% if profile.current_semester %}{{ profile.current_semester }}{% else %}studieasy Overview{% endif %}
-        </p>
-        <h2 class="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back, {{ user.display_name }}
-        </h2>
-        <p class="mt-1 text-sm text-slate-600 max-w-xl">
-          Track your assessment progress, plan target grades, and practice with past examination questions.
-        </p>
-      {% endif %}
-    </div>
+<div class="space-y-10">
 
-    <div class="flex flex-wrap items-center gap-2.5">
-      {% if is_guest_user %}
-        <a href="{% url 'question_bank:index' %}" class="ah-btn-primary">Browse Question Bank</a>
-        <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Generator</a>
-        <a href="{% url 'courses:user_course_create' %}" class="ah-btn-secondary">Add Course</a>
-      {% else %}
-        <a href="{% url 'courses:user_course_create' %}" class="ah-btn-primary">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          Add Course
-        </a>
-        <a href="{% url 'grade_tracker:index' %}" class="ah-btn-secondary">Grade Tracker</a>
-        <a href="{% url 'question_bank:index' %}" class="ah-btn-secondary">Question Bank</a>
-        <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Set</a>
-      {% endif %}
+  <!-- 1. Stepora Asymmetric Two-Column Hero Section -->
+  <section class="se-hero-band">
+    <div class="se-hero-grid">
+      <!-- Left Column -->
+      <div>
+        {% if is_guest_user %}
+          <span class="se-pill-mint mb-4">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            studieasy • Guest Workspace Ready
+          </span>
+          <h2 class="se-h1">
+            Study smarter, move your grades <span class="se-text-accent">forward.</span>
+          </h2>
+          <p class="mt-4 text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--se-text-body);">
+            Browse past university exam questions, generate randomized practice sets, and run real-time what-if GPA simulations — no login required.
+          </p>
+        {% else %}
+          <span class="se-pill-blue mb-4">
+            {% if profile.current_semester %}{{ profile.current_semester }}{% else %}studieasy Academic Workspace{% endif %}
+          </span>
+          <h2 class="se-h1">
+            Welcome back, <span class="se-text-accent">{{ user.display_name }}.</span>
+          </h2>
+          <p class="mt-4 text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--se-text-body);">
+            Track your assessment weights, calculate required target scores, and sharpen exam readiness with curated past papers.
+          </p>
+        {% endif %}
+
+        <!-- Dual CTA Row -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a href="{% url 'question_bank:index' %}" class="ah-btn-primary">
+            Explore Question Bank →
+          </a>
+          <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">
+            Practice Generator
+          </a>
+          <a href="{% url 'courses:user_course_create' %}" class="ah-btn-secondary">
+            + Add Course
+          </a>
+        </div>
+
+        <!-- 3-Item Quick Trust Signals Bar -->
+        <div class="se-trust-bar">
+          <div class="se-trust-item">
+            <div class="se-trust-icon" style="background-color: var(--se-primary-soft); color: var(--se-primary);">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold tabular-nums" style="color: var(--se-text);">{{ public_courses_count }}+</p>
+              <p class="text-xs" style="color: var(--se-text-muted);">Course Banks</p>
+            </div>
+          </div>
+
+          <div class="se-trust-item">
+            <div class="se-trust-icon" style="background-color: var(--se-green-soft); color: var(--se-green);">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold tabular-nums" style="color: var(--se-text);">{{ public_questions_count }}+</p>
+              <p class="text-xs" style="color: var(--se-text-muted);">Published Questions</p>
+            </div>
+          </div>
+
+          <div class="se-trust-item">
+            <div class="se-trust-icon" style="background-color: var(--se-orange-soft); color: var(--se-orange);">
+              <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold tabular-nums" style="color: var(--se-text);">{{ open_rooms_count }}</p>
+              <p class="text-xs" style="color: var(--se-text-muted);">Open Team Rooms</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Stepora Laptop Illustration + Overlapping Product Preview Card -->
+      <div class="se-hero-visual">
+        <div class="se-hero-stage">
+          <div class="se-hero-blob" aria-hidden="true"></div>
+
+          <!-- Overlapping Floating Study Path Card -->
+          <div class="se-preview-card space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div>
+                <p class="se-eyebrow">Active Study Path</p>
+                <h3 class="text-xs sm:text-sm font-bold mt-0.5" style="color: var(--se-text);">Exam Readiness · Module 1</h3>
+              </div>
+              <span class="ah-badge shrink-0" style="background-color: var(--se-green-soft); color: var(--se-green);">
+                2 / 3
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <a href="{% url 'question_bank:index' %}" class="se-lesson-row is-done">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white text-[10px] font-bold" style="background-color: var(--se-green);">✓</span>
+                  <span class="font-semibold truncate" style="color: var(--se-text);">Past Exam Bank</span>
+                </div>
+                <span class="text-[11px] font-semibold shrink-0" style="color: var(--se-green);">Ready</span>
+              </a>
+
+              <a href="{% url 'practice:generator' %}" class="se-lesson-row is-active">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white text-[10px] font-bold" style="background-color: var(--se-primary);">▶</span>
+                  <span class="font-semibold truncate" style="color: var(--se-text);">Practice Set</span>
+                </div>
+                <span class="text-[11px] font-bold shrink-0" style="color: var(--se-primary);">Active</span>
+              </a>
+
+              <a href="{% url 'grade_tracker:index' %}" class="se-lesson-row is-pending">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[10px] font-bold" style="color: var(--se-text-muted);">3</span>
+                  <span class="font-semibold truncate">Grade Simulation</span>
+                </div>
+                <span class="text-[11px] font-medium shrink-0" style="color: var(--se-text-subtle);">Next</span>
+              </a>
+            </div>
+
+            <div class="pt-1.5 flex items-center justify-between text-[11px]">
+              <span style="color: var(--se-text-muted);">{{ practice_sets_count }} saved set{{ practice_sets_count|pluralize }}</span>
+              <a href="{% url 'practice:generator' %}" class="font-bold" style="color: var(--se-primary);">
+                Continue →
+              </a>
+            </div>
+          </div>
+
+          <!-- Stepora Laptop & Code Illustration -->
+          <div class="se-hero-laptop" aria-hidden="true">
+            <span class="se-hero-code-badge">&lt;/&gt;</span>
+
+            <svg class="w-full h-auto drop-shadow-md" viewBox="0 0 260 210" fill="none">
+              <!-- Botanical Leaves on Right -->
+              <path d="M226 172V104" stroke="#1BAC85" stroke-width="3" stroke-linecap="round"/>
+              <path d="M226 142C210 138 205 122 217 116C224 113 228 124 226 142Z" fill="#1BAC85" fill-opacity="0.85"/>
+              <path d="M226 126C240 120 247 105 236 99C229 96 225 108 226 126Z" fill="#1BAC85"/>
+              <path d="M226 154C241 150 248 136 238 131C231 128 226 138 226 154Z" fill="#34D399"/>
+
+              <!-- Laptop Screen Frame -->
+              <rect x="24" y="28" width="188" height="126" rx="14" fill="#17233D" stroke="#27385C" stroke-width="4"/>
+              <!-- Code Lines -->
+              <rect x="42" y="50" width="54" height="7" rx="3.5" fill="#1BAC85"/>
+              <rect x="104" y="50" width="38" height="7" rx="3.5" fill="#7967DD"/>
+              <rect x="42" y="67" width="88" height="7" rx="3.5" fill="#3054DE"/>
+              <rect x="42" y="84" width="66" height="7" rx="3.5" fill="#D15C86"/>
+              <rect x="116" y="84" width="46" height="7" rx="3.5" fill="#FF9A02"/>
+              <rect x="42" y="101" width="102" height="7" rx="3.5" fill="#6B8BFF"/>
+              <rect x="42" y="118" width="48" height="7" rx="3.5" fill="#1BAC85"/>
+              <rect x="98" y="118" width="60" height="7" rx="3.5" fill="#334155"/>
+
+              <!-- Laptop Base -->
+              <path d="M8 156H228C228 164 221 170 212 170H24C15 170 8 164 8 156Z" fill="#DCE5F7"/>
+              <rect x="92" y="156" width="52" height="4" rx="2" fill="#B8C7E8"/>
+            </svg>
+
+            <div class="se-hero-star-pill">
+              <span class="text-sm leading-none" style="color: var(--se-orange);">★</span>
+              <span class="text-[11px] font-bold" style="color: var(--se-text);">Guest Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Summary Cards -->
+  <!-- 2. Live Workspace KPIs, Charts & Tracked Courses (Preserving existing tests & live data) -->
   {% if course_summaries %}
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="ah-card p-5">
-        <p class="text-xs font-medium text-slate-500">Active Courses</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ active_courses_count }}</p>
-        <p class="mt-1 text-xs text-slate-500">Currently tracked this term</p>
+      <div class="ah-card p-5 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold" style="color: var(--se-text-muted);">Active Courses</p>
+          <p class="mt-2 text-2xl font-extrabold tabular-nums" style="color: var(--se-text);">{{ active_courses_count }}</p>
+          <p class="mt-1 text-xs" style="color: var(--se-text-muted);">Currently tracked this term</p>
+        </div>
+        <div class="se-trust-icon" style="background-color: var(--se-primary-soft); color: var(--se-primary);">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
       </div>
 
-      <div class="ah-card p-5">
-        <p class="text-xs font-medium text-slate-500">Completed Courses</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ completed_courses_count }}</p>
-        <p class="mt-1 text-xs text-slate-500">100% graded weight</p>
+      <div class="ah-card p-5 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold" style="color: var(--se-text-muted);">Completed Courses</p>
+          <p class="mt-2 text-2xl font-extrabold tabular-nums" style="color: var(--se-text);">{{ completed_courses_count }}</p>
+          <p class="mt-1 text-xs" style="color: var(--se-text-muted);">100% graded weight</p>
+        </div>
+        <div class="se-trust-icon" style="background-color: var(--se-green-soft); color: var(--se-green);">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
       </div>
 
-      <div class="ah-card p-5">
-        <p class="text-xs font-medium text-slate-500">Overall GPA</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
-          {% if overall_gpa is not None %}{{ overall_gpa|floatformat:2 }}{% else %}—{% endif %}
-        </p>
-        <p class="mt-1 text-xs text-slate-500">
-          {% if overall_gpa is not None %}Weighted by course credits{% else %}Complete a course to calculate{% endif %}
-        </p>
+      <div class="ah-card p-5 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold" style="color: var(--se-text-muted);">Overall GPA</p>
+          <p class="mt-2 text-2xl font-extrabold tabular-nums" style="color: var(--se-text);">
+            {% if overall_gpa is not None %}{{ overall_gpa|floatformat:2 }}{% else %}—{% endif %}
+          </p>
+          <p class="mt-1 text-xs" style="color: var(--se-text-muted);">
+            {% if overall_gpa is not None %}Weighted by course credits{% else %}Complete a course to calculate{% endif %}
+          </p>
+        </div>
+        <div class="se-trust-icon" style="background-color: var(--se-purple-soft); color: var(--se-purple);">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
       </div>
 
-      <div class="ah-card p-5">
-        <p class="text-xs font-medium text-slate-500">Practice Sets</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
-        <p class="mt-1 text-xs text-slate-500">Saved in your history</p>
+      <div class="ah-card p-5 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold" style="color: var(--se-text-muted);">Practice Sets</p>
+          <p class="mt-2 text-2xl font-extrabold tabular-nums" style="color: var(--se-text);">{{ practice_sets_count }}</p>
+          <p class="mt-1 text-xs" style="color: var(--se-text-muted);">Saved in your history</p>
+        </div>
+        <div class="se-trust-icon" style="background-color: var(--se-orange-soft); color: var(--se-orange);">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
       </div>
     </section>
-  {% else %}
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
-        <p class="text-xs font-medium text-slate-500">Course Library</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ public_courses_count }}</p>
-        <p class="mt-1 text-xs text-brand-700 font-medium">Explore catalog →</p>
-      </a>
 
-      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
-        <p class="text-xs font-medium text-slate-500">Published Questions</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ public_questions_count }}</p>
-        <p class="mt-1 text-xs text-slate-500">Ready for exam practice</p>
-      </a>
-
-      <a href="{% url 'practice:history' %}" class="ah-card se-card-hover p-5 block">
-        <p class="text-xs font-medium text-slate-500">Your Practice Sets</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
-        <p class="mt-1 text-xs text-slate-500">Saved in this session</p>
-      </a>
-
-      <a href="{% url 'competitions:index' %}" class="ah-card se-card-hover p-5 block">
-        <p class="text-xs font-medium text-slate-500">Open Team Rooms</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ open_rooms_count }}</p>
-        <p class="mt-1 text-xs text-brand-700 font-medium">Find teammates →</p>
-      </a>
-    </section>
-  {% endif %}
-
-  {% if course_summaries %}
     <!-- Performance Charts -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="ah-card p-5">
+      <div class="ah-card p-6">
         <div class="mb-4 flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-semibold text-slate-900">Course Grade Overview</h3>
+            <p class="se-eyebrow">Analytics</p>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Course Grade Overview</h3>
             <p class="text-xs text-slate-500">Current score vs target score across tracked courses</p>
           </div>
         </div>
@@ -122,10 +240,11 @@
         </div>
       </div>
 
-      <div class="ah-card p-5">
+      <div class="ah-card p-6">
         <div class="mb-4 flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-semibold text-slate-900">Semester GPA Trend</h3>
+            <p class="se-eyebrow">Trajectory</p>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Semester GPA Trend</h3>
             <p class="text-xs text-slate-500">Credit-weighted GPA across completed semesters</p>
           </div>
         </div>
@@ -134,8 +253,8 @@
             <canvas id="dashboardGpaChart"></canvas>
           </div>
         {% else %}
-          <div class="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
-            <p class="text-sm font-medium text-slate-700">No completed semester GPA yet</p>
+          <div class="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700">No completed semester GPA yet</p>
             <p class="mt-1 max-w-xs text-xs text-slate-500">
               Once all assessment components for a credit-bearing course reach 100% weight and are graded, your semester GPA trend appears here.
             </p>
@@ -148,8 +267,8 @@
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-semibold text-slate-900">Tracked Courses</h3>
-          <a href="{% url 'courses:my_courses' %}" class="text-xs font-medium text-brand-700 hover:text-brand-800">Manage all →</a>
+          <h3 class="text-base font-bold text-slate-900">Tracked Courses</h3>
+          <a href="{% url 'courses:my_courses' %}" class="text-xs font-semibold" style="color: var(--se-primary);">Manage all →</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -158,7 +277,7 @@
              class="ah-card se-card-hover p-5 block">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <span class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ item.course.code }}</span>
+                <span class="text-xs font-bold uppercase tracking-wide" style="color: var(--se-primary);">{{ item.course.code }}</span>
                 <h4 class="mt-0.5 truncate text-sm font-semibold text-slate-900">{{ item.course.name }}</h4>
               </div>
               <span class="ah-badge shrink-0 {% if item.calc.is_complete %}bg-emerald-50 text-emerald-700{% else %}bg-slate-100 text-slate-700{% endif %}">
@@ -167,13 +286,13 @@
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
-              <div class="rounded-lg bg-slate-50 px-3 py-2">
+              <div class="rounded-xl bg-slate-50 px-3 py-2">
                 <span class="block text-slate-500">Current Score</span>
                 <span class="mt-0.5 block text-base font-bold text-slate-900 tabular-nums">
                   {% if item.calc.display_score is not None %}{{ item.calc.display_score|floatformat:2 }}{% else %}—{% endif %}
                 </span>
               </div>
-              <div class="rounded-lg bg-slate-50 px-3 py-2">
+              <div class="rounded-xl bg-slate-50 px-3 py-2">
                 <span class="block text-slate-500">Target</span>
                 <span class="mt-0.5 block text-base font-bold text-slate-900 tabular-nums">
                   {{ item.grade_course.target_score|floatformat:2 }}
@@ -181,10 +300,8 @@
               </div>
             </div>
 
-            <div class="mt-3">
-              <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full rounded-full bg-brand-600 transition-all" style="width: {{ item.progress_pct }}%"></div>
-              </div>
+            <div class="mt-3 se-progress-track">
+              <div class="se-progress-fill" style="width: {{ item.progress_pct }}%"></div>
             </div>
           </a>
           {% endfor %}
@@ -192,7 +309,7 @@
       </div>
 
       <div class="space-y-4">
-        <h3 class="text-base font-semibold text-slate-900">Upcoming Academic Targets</h3>
+        <h3 class="text-base font-bold text-slate-900">Upcoming Academic Targets</h3>
         <div class="ah-card p-5 space-y-4">
           {% if upcoming_targets %}
             {% for target in upcoming_targets %}
@@ -217,14 +334,40 @@
       </div>
     </section>
   {% else %}
-    <!-- Empty state -->
+    <!-- Quick Metric Tiles + Workspace Ready Card -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-semibold text-slate-500">Course Library</p>
+        <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ public_courses_count }}</p>
+        <p class="mt-1 text-xs font-semibold" style="color: var(--se-primary);">Explore catalog →</p>
+      </a>
+
+      <a href="{% url 'question_bank:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-semibold text-slate-500">Published Questions</p>
+        <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ public_questions_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Ready for exam practice</p>
+      </a>
+
+      <a href="{% url 'practice:history' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-semibold text-slate-500">Your Practice Sets</p>
+        <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ practice_sets_count }}</p>
+        <p class="mt-1 text-xs text-slate-500">Saved in this session</p>
+      </a>
+
+      <a href="{% url 'competitions:index' %}" class="ah-card se-card-hover p-5 block">
+        <p class="text-xs font-semibold text-slate-500">Open Team Rooms</p>
+        <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ open_rooms_count }}</p>
+        <p class="mt-1 text-xs font-semibold" style="color: var(--se-green);">Find teammates →</p>
+      </a>
+    </section>
+
     <section class="ah-card p-8 sm:p-10 text-center">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl" style="background-color: var(--se-primary-soft); color: var(--se-primary);">
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       </div>
-      <h3 class="mt-4 text-base font-semibold text-slate-900">Your academic workspace is ready</h3>
+      <h3 class="mt-4 text-lg font-bold text-slate-900">Your academic workspace is ready</h3>
       <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
         Add a course to calculate target exam scores and monitor GPA, or dive straight into the Question Bank.
       </p>
@@ -235,6 +378,485 @@
       </div>
     </section>
   {% endif %}
+
+  <!-- 3. Explore by Academic Category (Stepora 4-Column Pastel Cards) -->
+  <section class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div>
+        <span class="se-eyebrow">Explore Workspace</span>
+        <h2 class="se-h2 mt-1">Four Focused Modules, Zero Clutter</h2>
+      </div>
+      <a href="{% url 'question_bank:index' %}" class="text-xs font-semibold" style="color: var(--se-primary);">
+        Browse all tools →
+      </a>
+    </div>
+
+    <div class="se-cat-grid">
+      <!-- Card 1: Blue -->
+      <a href="{% url 'question_bank:index' %}" class="se-cat-card se-cat-blue">
+        <div>
+          <div class="se-cat-icon">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold" style="color: var(--se-text);">Question Bank</h3>
+          <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-body);">
+            Filter past UTS, UAS, and quiz problems by topic, academic year, and difficulty.
+          </p>
+        </div>
+        <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-primary);">
+          <span>{{ public_courses_count }} courses</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <!-- Card 2: Purple -->
+      <a href="{% url 'practice:generator' %}" class="se-cat-card se-cat-purple">
+        <div>
+          <div class="se-cat-icon">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold" style="color: var(--se-text);">Practice Generator</h3>
+          <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-body);">
+            Unbiased random sampling with private working notes and hidden answer-key guard.
+          </p>
+        </div>
+        <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-purple);">
+          <span>{{ practice_sets_count }} sets saved</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <!-- Card 3: Green -->
+      <a href="{% url 'grade_tracker:index' %}" class="se-cat-card se-cat-green">
+        <div>
+          <div class="se-cat-icon">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold" style="color: var(--se-text);">Grade Tracker</h3>
+          <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-body);">
+            Weighted assessment rules, target score calculator, and real-time HTMX what-if sliders.
+          </p>
+        </div>
+        <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-green);">
+          <span>{{ active_courses_count }} active</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <!-- Card 4: Pink -->
+      <a href="{% url 'competitions:index' %}" class="se-cat-card se-cat-pink">
+        <div>
+          <div class="se-cat-icon">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold" style="color: var(--se-text);">Team Finder</h3>
+          <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-body);">
+            Join open competition rooms across Tech, Business, UI/UX Design, and Scientific tracks.
+          </p>
+        </div>
+        <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-pink);">
+          <span>{{ open_rooms_count }} open rooms</span>
+          <span>→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. Featured Study Tracks (Stepora 3-Column Elevated Cards) -->
+  <section class="space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div>
+        <span class="se-eyebrow">Featured Workflows</span>
+        <h2 class="se-h2 mt-1">Built for University Exam Mastery</h2>
+      </div>
+      <a href="{% url 'courses:my_courses' %}" class="text-xs font-semibold" style="color: var(--se-primary);">
+        View my courses →
+      </a>
+    </div>
+
+    <div class="se-featured-grid">
+      <!-- Featured 1 -->
+      <a href="{% url 'question_bank:index' %}" class="se-course-card">
+        <div>
+          <div class="se-course-banner se-course-banner-blue">
+            <span class="ah-badge absolute top-3 left-3 text-[11px]" style="background-color: var(--se-green-soft); color: var(--se-green);">
+              Beginner Friendly
+            </span>
+            <svg class="h-20 w-44" viewBox="0 0 180 80" fill="none">
+              <rect x="16" y="12" width="148" height="56" rx="12" fill="white" stroke="#CBD8FF"/>
+              <rect x="28" y="24" width="56" height="8" rx="4" fill="#3054DE"/>
+              <rect x="28" y="38" width="110" height="6" rx="3" fill="#DDE6FF"/>
+              <rect x="28" y="49" width="82" height="6" rx="3" fill="#DDE6FF"/>
+              <circle cx="144" cy="28" r="8" fill="#1BAC85" fill-opacity="0.2"/>
+              <path d="M141 28L143 30L147 26" stroke="#1BAC85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="text-base font-semibold text-slate-900">Centralized Past-Exam Archive</h3>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white" style="background-color: #3054DE;">QB</span>
+              <span>Curated PDF &amp; LaTeX Questions</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span>{{ public_courses_count }} courses</span>
+              <span>•</span>
+              <span>{{ public_questions_count }} items</span>
+              <span>•</span>
+              <span class="font-semibold" style="color: var(--se-orange);">★ 4.9</span>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-sm font-bold" style="color: var(--se-green);">Free</span>
+          <span class="se-circle-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Featured 2 -->
+      <a href="{% url 'practice:generator' %}" class="se-course-card">
+        <div>
+          <div class="se-course-banner se-course-banner-purple">
+            <span class="ah-badge absolute top-3 left-3 text-[11px]" style="background-color: var(--se-primary-soft); color: var(--se-primary);">
+              Interactive
+            </span>
+            <svg class="h-20 w-44" viewBox="0 0 180 80" fill="none">
+              <rect x="20" y="10" width="140" height="60" rx="12" fill="white" stroke="#DDD6FE"/>
+              <circle cx="48" cy="40" r="16" fill="#7967DD" fill-opacity="0.16"/>
+              <path d="M49 30L42 41H48L47 50L54 39H48L49 30Z" fill="#7967DD"/>
+              <rect x="74" y="28" width="70" height="7" rx="3.5" fill="#7967DD"/>
+              <rect x="74" y="42" width="54" height="6" rx="3" fill="#EAE4FF"/>
+            </svg>
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="text-base font-semibold text-slate-900">Randomized Practice Generator</h3>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white" style="background-color: #7967DD;">PR</span>
+              <span>Unbiased Sampling &amp; Notes</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span>Topic filters</span>
+              <span>•</span>
+              <span>{{ practice_sets_count }} saved</span>
+              <span>•</span>
+              <span class="font-semibold" style="color: var(--se-orange);">★ 4.8</span>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-sm font-bold" style="color: var(--se-green);">Free</span>
+          <span class="se-circle-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Featured 3 -->
+      <a href="{% url 'grade_tracker:index' %}" class="se-course-card">
+        <div>
+          <div class="se-course-banner se-course-banner-green">
+            <span class="ah-badge absolute top-3 left-3 text-[11px]" style="background-color: var(--se-green-soft); color: var(--se-green);">
+              Real-Time HTMX
+            </span>
+            <svg class="h-20 w-44" viewBox="0 0 180 80" fill="none">
+              <rect x="18" y="12" width="144" height="56" rx="12" fill="white" stroke="#C7EDE1"/>
+              <rect x="34" y="42" width="16" height="16" rx="4" fill="#A7F3D0"/>
+              <rect x="58" y="32" width="16" height="26" rx="4" fill="#1BAC85"/>
+              <rect x="82" y="24" width="16" height="34" rx="4" fill="#3054DE"/>
+              <rect x="108" y="28" width="40" height="7" rx="3.5" fill="#17233D"/>
+              <rect x="108" y="40" width="28" height="6" rx="3" fill="#CBD5E1"/>
+            </svg>
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="text-base font-semibold text-slate-900">What-If Grade &amp; GPA Simulator</h3>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white" style="background-color: #1BAC85;">GT</span>
+              <span>Credit-Weighted Calculator</span>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500">
+              <span>Custom scales</span>
+              <span>•</span>
+              <span>Target alerts</span>
+              <span>•</span>
+              <span class="font-semibold" style="color: var(--se-orange);">★ 4.9</span>
+            </div>
+          </div>
+        </div>
+        <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-sm font-bold" style="color: var(--se-green);">Free</span>
+          <span class="se-circle-arrow">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Progress Dashboard Preview (Stepora macOS Browser Window Section) -->
+  <section class="se-progress-band">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+      <!-- Left: macOS Browser Window -->
+      <div class="se-macos-window">
+        <div class="se-macos-bar">
+          <div class="se-macos-dots">
+            <span class="se-dot se-dot-red"></span>
+            <span class="se-dot se-dot-yellow"></span>
+            <span class="se-dot se-dot-green"></span>
+          </div>
+          <span class="text-[11px] font-mono" style="color: var(--se-text-muted);">studieasy.app/grades</span>
+          <span class="text-[11px] font-semibold" style="color: var(--se-green);">Live</span>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl p-3 border border-slate-100 bg-slate-50">
+              <p class="text-[11px] text-slate-500">Tracked</p>
+              <p class="mt-1 text-lg font-extrabold tabular-nums text-slate-900">{{ active_courses_count }}</p>
+            </div>
+            <div class="rounded-xl p-3 border border-slate-100 bg-slate-50">
+              <p class="text-[11px] text-slate-500">Practice Sets</p>
+              <p class="mt-1 text-lg font-extrabold tabular-nums text-slate-900">{{ practice_sets_count }}</p>
+            </div>
+            <div class="rounded-xl p-3 border border-slate-100 bg-slate-50">
+              <p class="text-[11px] text-slate-500">Overall GPA</p>
+              <p class="mt-1 text-lg font-extrabold tabular-nums" style="color: var(--se-primary);">
+                {% if overall_gpa is not None %}{{ overall_gpa|floatformat:2 }}{% else %}3.85{% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-100 p-4 space-y-2.5 bg-slate-50">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-900">Semester Target Path</span>
+              <span class="font-bold tabular-nums" style="color: var(--se-primary);">60%</span>
+            </div>
+            <div class="se-progress-track">
+              <div class="se-progress-fill" style="width: 60%;"></div>
+            </div>
+            <p class="text-[11px] text-slate-500">Next: Simulate UAS score on Grade Tracker</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 rounded-xl p-3.5" style="background-color: var(--se-green-soft);">
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl text-white font-bold" style="background-color: var(--se-green);">★</span>
+              <div>
+                <p class="text-xs font-bold" style="color: var(--se-text);">Consistent Explorer</p>
+                <p class="text-[11px]" style="color: var(--se-text-muted);">Missing grades never treated as zero</p>
+              </div>
+            </div>
+            <a href="{% url 'grade_tracker:index' %}" class="text-xs font-bold shrink-0" style="color: var(--se-green);">Open →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Copy & Visual Accent -->
+      <div class="space-y-4">
+        <span class="se-eyebrow">Your Dashboard</span>
+        <h2 class="se-h2">Your Progress, Your Pace</h2>
+        <p class="text-sm leading-relaxed" style="color: var(--se-text-body);">
+          See exactly where your semester stands without spreadsheet guesswork. Track weighted assessments, test hypothetical UAS scores with live sliders, and keep every practice set snapshot organized.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="flex items-center gap-2.5 text-xs font-semibold" style="color: var(--se-text);">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full text-white" style="background-color: var(--se-green);">✓</span>
+            Missing-grade-safe math
+          </div>
+          <div class="flex items-center gap-2.5 text-xs font-semibold" style="color: var(--se-text);">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full text-white" style="background-color: var(--se-primary);">✓</span>
+            Per-course grading scales
+          </div>
+        </div>
+        <div class="pt-2">
+          <a href="{% url 'grade_tracker:index' %}" class="ah-btn-primary">
+            Open Grade Tracker →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. How studieasy Works (Stepora 3-Step Flow) -->
+  <section id="how-it-works" class="space-y-6">
+    <div class="text-center max-w-xl mx-auto">
+      <span class="se-eyebrow">Simple Workflow</span>
+      <h2 class="se-h2 mt-1">How studieasy Works</h2>
+      <p class="mt-2 text-sm" style="color: var(--se-text-body);">
+        Three straightforward steps to turn scattered past papers and syllabus weights into calm exam readiness.
+      </p>
+    </div>
+
+    <div class="se-steps-grid">
+      <div class="se-step-card">
+        <div class="se-step-icon-wrap">
+          <span class="se-step-badge">1</span>
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold" style="color: var(--se-text);">Choose Your Courses</h3>
+        <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-muted);">
+          Pick official courses from the university catalog or add your own custom semester subjects.
+        </p>
+      </div>
+
+      <div class="se-step-card">
+        <div class="se-step-icon-wrap">
+          <span class="se-step-badge">2</span>
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold" style="color: var(--se-text);">Practice by Topic</h3>
+        <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-muted);">
+          Generate duplicate-free question sets by exam type and difficulty, with private working notes.
+        </p>
+      </div>
+
+      <div class="se-step-card">
+        <div class="se-step-icon-wrap">
+          <span class="se-step-badge">3</span>
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold" style="color: var(--se-text);">Track &amp; Simulate</h3>
+        <p class="mt-1.5 text-xs leading-relaxed" style="color: var(--se-text-muted);">
+          Know the exact score needed on upcoming exams and team up for competitions in one place.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stepora 5-Step User Flow Strip -->
+    <div class="se-flow-strip pt-2">
+      <a href="{% url 'dashboard:index' %}" class="se-flow-step">
+        <span class="block text-[10px] font-bold uppercase tracking-wider" style="color: var(--se-primary);">Step 1</span>
+        <span class="mt-0.5 block text-xs font-bold" style="color: var(--se-text);">Land on workspace</span>
+      </a>
+      <span class="se-flow-arrow" aria-hidden="true">→</span>
+      <a href="{% url 'question_bank:index' %}" class="se-flow-step">
+        <span class="block text-[10px] font-bold uppercase tracking-wider" style="color: var(--se-primary);">Step 2</span>
+        <span class="mt-0.5 block text-xs font-bold" style="color: var(--se-text);">Explore exam bank</span>
+      </a>
+      <span class="se-flow-arrow" aria-hidden="true">→</span>
+      <a href="{% url 'courses:my_courses' %}" class="se-flow-step">
+        <span class="block text-[10px] font-bold uppercase tracking-wider" style="color: var(--se-primary);">Step 3</span>
+        <span class="mt-0.5 block text-xs font-bold" style="color: var(--se-text);">Pick a course</span>
+      </a>
+      <span class="se-flow-arrow" aria-hidden="true">→</span>
+      <a href="{% url 'practice:generator' %}" class="se-flow-step">
+        <span class="block text-[10px] font-bold uppercase tracking-wider" style="color: var(--se-primary);">Step 4</span>
+        <span class="mt-0.5 block text-xs font-bold" style="color: var(--se-text);">Practice by topic</span>
+      </a>
+      <span class="se-flow-arrow" aria-hidden="true">→</span>
+      <a href="{% url 'grade_tracker:index' %}" class="se-flow-step is-final">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-100">Step 5</span>
+        <span class="mt-0.5 block text-xs font-bold text-white">Track &amp; celebrate</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. Student Stories & Bottom Pastel CTA Banner -->
+  <section class="space-y-8">
+    <div class="text-center max-w-xl mx-auto">
+      <span class="se-eyebrow">Student Stories</span>
+      <h2 class="se-h2 mt-1">Designed for Calm Study Sessions</h2>
+    </div>
+
+    <div class="se-stories-grid">
+      <div class="se-story-card space-y-4">
+        <div>
+          <span class="text-3xl font-extrabold leading-none" style="color: var(--se-primary-border);">“</span>
+          <p class="mt-1 text-xs sm:text-sm leading-relaxed" style="color: var(--se-text-body);">
+            Being able to filter past UTS problems by topic and immediately simulate my final grade target removed so much pre-exam anxiety.
+          </p>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color: #3054DE;">RK</span>
+            <div>
+              <p class="text-xs font-bold" style="color: var(--se-text);">Raka Pratama</p>
+              <p class="text-[11px]" style="color: var(--se-text-muted);">Computer Science</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold" style="color: var(--se-orange);">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="se-story-card space-y-4">
+        <div>
+          <span class="text-3xl font-extrabold leading-none" style="color: var(--se-primary-border);">“</span>
+          <p class="mt-1 text-xs sm:text-sm leading-relaxed" style="color: var(--se-text-body);">
+            The Random Practice Generator keeps my study notes per question and hides answer keys until I'm ready to self-check.
+          </p>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color: #7967DD;">NS</span>
+            <div>
+              <p class="text-xs font-bold" style="color: var(--se-text);">Nadia Sari</p>
+              <p class="text-[11px]" style="color: var(--se-text-muted);">Information Systems</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold" style="color: var(--se-orange);">★★★★★</span>
+        </div>
+      </div>
+
+      <div class="se-story-card space-y-4">
+        <div>
+          <span class="text-3xl font-extrabold leading-none" style="color: var(--se-primary-border);">“</span>
+          <p class="mt-1 text-xs sm:text-sm leading-relaxed" style="color: var(--se-text-body);">
+            Found two teammates for a UI/UX &amp; Hackathon competition right from the Team Finder board in under ten minutes.
+          </p>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color: #1BAC85;">MI</span>
+            <div>
+              <p class="text-xs font-bold" style="color: var(--se-text);">Maya Putri</p>
+              <p class="text-[11px]" style="color: var(--se-text-muted);">Data &amp; Design Track</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold" style="color: var(--se-orange);">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA Banner -->
+    <div class="se-cta-banner">
+      <div class="space-y-3">
+        <span class="se-pill-mint">No login required in Guest mode</span>
+        <h2 class="se-h2">Small steps. Real academic progress.</h2>
+        <p class="text-sm max-w-lg" style="color: var(--se-text-body);">
+          Start a focused practice set or add your semester courses to plan your target grades with confidence.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a href="{% url 'practice:generator' %}" class="ah-btn-primary">
+            Start Practicing →
+          </a>
+          <a href="{% url 'grade_tracker:index' %}" class="ah-btn-secondary">
+            Open Grade Tracker
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-center lg:justify-end">
+        <svg class="h-36 w-60" viewBox="0 0 240 140" fill="none">
+          <rect x="28" y="24" width="140" height="86" rx="14" fill="white" stroke="#D5E1FF" stroke-width="2"/>
+          <rect x="44" y="40" width="68" height="10" rx="5" fill="#3054DE"/>
+          <rect x="44" y="58" width="108" height="7" rx="3.5" fill="#EAF0FF"/>
+          <rect x="44" y="71" width="90" height="7" rx="3.5" fill="#EAF0FF"/>
+          <rect x="44" y="86" width="46" height="12" rx="6" fill="#1BAC85"/>
+          <circle cx="192" cy="84" r="24" fill="#1BAC85" fill-opacity="0.16"/>
+          <path d="M192 98V74M192 78C186 76 184 70 189 67C192 65 194 70 192 78ZM192 84C198 81 202 75 197 71C194 69 191 75 192 84Z" stroke="#1BAC85" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="14" y="110" width="168" height="10" rx="5" fill="#17233D" fill-opacity="0.12"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
 </div>
 {% endblock %}
 
@@ -255,14 +877,14 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'Current / Projected',
             data: gradeData.scores,
-            backgroundColor: '#4F46E5',
-            borderRadius: 6,
+            backgroundColor: '#3054DE',
+            borderRadius: 8,
           },
           {
             label: 'Target Grade',
             data: gradeData.targets,
             backgroundColor: '#CBD5E1',
-            borderRadius: 6,
+            borderRadius: 8,
           }
         ]
       },
@@ -285,11 +907,12 @@ document.addEventListener('DOMContentLoaded', () => {
         datasets: [{
           label: 'Semester GPA',
           data: gpaData.gpas,
-          borderColor: '#4338CA',
-          backgroundColor: 'rgba(79, 70, 229, 0.1)',
+          borderColor: '#1BAC85',
+          backgroundColor: 'rgba(27, 172, 133, 0.14)',
           fill: true,
-          tension: 0.3,
+          tension: 0.35,
           pointRadius: 4,
+          pointBackgroundColor: '#3054DE',
         }]
       },
       options: {

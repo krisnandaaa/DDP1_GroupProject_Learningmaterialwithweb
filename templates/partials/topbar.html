@@ -1,8 +1,9 @@
-<header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur-sm px-4 sm:px-6 lg:px-8">
+<header class="se-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
   <div class="flex items-center gap-3 min-w-0">
     <button type="button"
             @click="mobileMenuOpen = true"
-            class="lg:hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+            class="lg:hidden se-icon-btn"
+            aria-label="Open menu">
       <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
@@ -10,16 +11,57 @@
 
     <div class="min-w-0">
       {% block breadcrumbs %}{% endblock %}
-      <h1 class="truncate text-lg font-semibold text-slate-900">
+      <h1 class="truncate text-lg font-bold tracking-tight text-slate-900">
         {{ page_title|default:"studieasy" }}
       </h1>
     </div>
   </div>
 
-  <div class="flex items-center gap-3">
+  <!-- Stepora-inspired Topbar Pills -->
+  <nav class="hidden md:flex items-center gap-1.5" aria-label="Quick sections">
+    <a href="{% url 'dashboard:index' %}"
+       class="rounded-full px-3 py-1.5 text-xs font-semibold transition {% if active_app == 'dashboard' %}se-pill-blue{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+      Home
+    </a>
+    <a href="{% url 'question_bank:index' %}"
+       class="rounded-full px-3 py-1.5 text-xs font-semibold transition {% if active_app == 'question_bank' %}se-pill-blue{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+      Courses &amp; Bank
+    </a>
+    <a href="{% url 'practice:generator' %}"
+       class="rounded-full px-3 py-1.5 text-xs font-semibold transition {% if active_app == 'practice' %}se-pill-blue{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+      Practice Paths
+    </a>
+    <a href="{% url 'grade_tracker:index' %}"
+       class="rounded-full px-3 py-1.5 text-xs font-semibold transition {% if active_app == 'grade_tracker' %}se-pill-blue{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+      Grade Tracker
+    </a>
+  </nav>
+
+  <div class="flex items-center gap-2.5">
+    <!-- Quick Search Link -->
+    <a href="{% url 'question_bank:index' %}" class="se-icon-btn hidden sm:inline-flex" title="Browse Question Bank">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </a>
+
+    <!-- 1-Click Light / Dark Mode Toggle (Stepora Navbar) -->
+    <button type="button"
+            @click="toggleTheme()"
+            class="se-icon-btn"
+            :title="darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            aria-label="Toggle Light/Dark Mode">
+      <svg x-show="!darkMode" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+      <svg x-show="darkMode" style="display: none;" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    </button>
+
     {% if user.is_authenticated %}
       {% if user.profile.current_semester %}
-      <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 border border-slate-200">
+      <span class="hidden lg:inline-flex se-pill-mint">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
         {{ user.profile.current_semester }}
       </span>
@@ -33,8 +75,8 @@
         <button type="button"
                 @click="open = !open"
                 @click.outside="open = false"
-                class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color: #3054DE;">
             {{ user.display_name|slice:":1"|upper }}
           </span>
           <span class="hidden md:inline max-w-[140px] truncate">{{ user.display_name }}</span>
@@ -46,7 +88,7 @@
         <div x-show="open"
              x-transition
              style="display: none;"
-             class="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+             class="ah-card absolute right-0 mt-2 w-52 py-1.5 shadow-lg z-40">
           <div class="px-3.5 py-2 border-b border-slate-100">
             <p class="text-xs font-semibold text-slate-900 truncate">{{ user.display_name }}</p>
             <p class="text-[11px] text-slate-500 truncate">{{ user.email }}</p>
@@ -71,12 +113,15 @@
         </div>
       </div>
     {% else %}
-      <span class="hidden sm:inline-flex se-pill-guest">
+      <span class="hidden lg:inline-flex se-pill-guest">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
         Guest Mode
       </span>
       <a href="{% url 'accounts:login' %}" class="ah-btn-secondary py-1.5 px-3 text-xs sm:text-sm">
         Admin Login
+      </a>
+      <a href="{% url 'practice:generator' %}" class="ah-btn-primary py-1.5 px-3.5 text-xs sm:text-sm hidden sm:inline-flex">
+        Start Learning
       </a>
     {% endif %}
   </div>

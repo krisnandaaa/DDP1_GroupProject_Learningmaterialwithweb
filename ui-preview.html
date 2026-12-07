@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>studieasy × Stepora — UI/UX Design Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/app.css">
+  <link rel="stylesheet" href="static/css/studieasy.css">
+  <script src="static/vendor/alpine.min.js" defer></script>
+</head>
+<body class="h-full font-sans antialiased"
+      x-data="{
+        mobileMenuOpen: false,
+        sidebarCollapsed: false,
+        darkMode: localStorage.getItem('studieasy_theme') === 'dark',
+        toggleTheme() {
+          this.darkMode = !this.darkMode;
+          localStorage.setItem('studieasy_theme', this.darkMode ? 'dark' : 'light');
+          document.body.classList.toggle('dark', this.darkMode);
+        }
+      }"
+      x-init="document.body.classList.toggle('dark', darkMode)">
+
+  <div class="min-h-screen flex">
+    <div x-show="mobileMenuOpen"
+         x-transition.opacity
+         @click="mobileMenuOpen = false"
+         class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
+         style="display: none;"></div>
+
+    <!-- Sidebar -->
+    <aside class="se-sidebar fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-200 lg:static lg:translate-x-0"
+           :class="[mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0', sidebarCollapsed ? 'lg:w-20' : 'w-64']">
+      <div class="flex h-16 items-center justify-between px-4 border-b border-slate-800">
+        <a href="#" class="flex items-center gap-3 overflow-hidden">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl se-brand-mark text-white">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <path d="M16.5 7.5C16.5 5.843 14.485 4.5 12 4.5C9.515 4.5 7.5 5.843 7.5 7.5C7.5 9.157 9.515 10.5 12 10.5C14.485 10.5 16.5 11.843 16.5 13.5C16.5 15.157 14.485 16.5 12 16.5C9.515 16.5 7.5 15.157 7.5 13.5" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="17.5" cy="6.5" r="2" fill="#1BAC85"/>
+            </svg>
+          </div>
+          <div x-show="!sidebarCollapsed" class="truncate">
+            <span class="block text-base font-bold tracking-tight text-white">studieasy</span>
+            <span class="block text-[11px] text-slate-400">Learn. Track. Excel.</span>
+          </div>
+        </a>
+        <button type="button" @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition">
+          <svg class="h-4 w-4 transition-transform" :class="sidebarCollapsed ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <p x-show="!sidebarCollapsed" class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Workspace</p>
+        <a href="#" class="se-nav-item is-active">
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span x-show="!sidebarCollapsed">Home &amp; Overview</span>
+        </a>
+        <a href="#categories" class="se-nav-item">
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span x-show="!sidebarCollapsed">Question Bank</span>
+        </a>
+        <a href="#featured" class="se-nav-item">
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span x-show="!sidebarCollapsed">Practice Generator</span>
+        </a>
+        <a href="#progress" class="se-nav-item">
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span x-show="!sidebarCollapsed">Grade Tracker</span>
+        </a>
+        <a href="#stories" class="se-nav-item">
+          <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span x-show="!sidebarCollapsed">Team Finder</span>
+        </a>
+      </nav>
+
+      <div class="border-t border-slate-800 p-3">
+        <div class="rounded-xl px-2.5 py-2.5 bg-slate-800/50 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color: #1BAC85;">G</div>
+            <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
+              <p class="truncate text-xs font-semibold text-white">Guest Workspace</p>
+              <p class="truncate text-[11px] text-slate-400">Instant access • Preview</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="se-topbar sticky top-0 z-30 flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <button type="button" @click="mobileMenuOpen = true" class="lg:hidden se-icon-btn" aria-label="Open menu">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900">Dashboard Preview</h1>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1.5">
+          <a href="#" class="se-pill-blue">Home</a>
+          <a href="#categories" class="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600">Courses &amp; Bank</a>
+          <a href="#featured" class="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600">Practice Paths</a>
+          <a href="#progress" class="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-600">Grade Tracker</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" @click="toggleTheme()" class="se-icon-btn" title="Toggle Light/Dark Mode">
+            <svg x-show="!darkMode" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg x-show="darkMode" style="display: none;" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+          <span class="hidden lg:inline-flex se-pill-guest"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Guest Mode</span>
+          <a href="#how-it-works" class="ah-btn-primary py-1.5 px-3.5 text-xs sm:text-sm">Start Learning</a>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto space-y-10">
+        <!-- Hero -->
+        <section class="se-hero-band">
+          <div class="se-hero-grid">
+            <div>
+              <span class="se-pill-mint mb-4"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> studieasy • Guest Workspace Ready</span>
+              <h2 class="se-h1">Study smarter, move your grades <span class="se-text-accent">forward.</span></h2>
+              <p class="mt-4 text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--se-text-body);">
+                Browse past university exam questions, generate randomized practice sets, and run real-time what-if GPA simulations — no login required.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-3">
+                <a href="#categories" class="ah-btn-primary">Explore Question Bank →</a>
+                <a href="#featured" class="ah-btn-secondary">Practice Generator</a>
+                <a href="#progress" class="ah-btn-secondary">+ Add Course</a>
+              </div>
+              <div class="se-trust-bar">
+                <div class="se-trust-item">
+                  <div class="se-trust-icon" style="background-color: var(--se-primary-soft); color: var(--se-primary);">📚</div>
+                  <div><p class="text-sm font-bold" style="color: var(--se-text);">12+</p><p class="text-xs" style="color: var(--se-text-muted);">Course Banks</p></div>
+                </div>
+                <div class="se-trust-item">
+                  <div class="se-trust-icon" style="background-color: var(--se-green-soft); color: var(--se-green);">✓</div>
+                  <div><p class="text-sm font-bold" style="color: var(--se-text);">340+</p><p class="text-xs" style="color: var(--se-text-muted);">Published Questions</p></div>
+                </div>
+                <div class="se-trust-item">
+                  <div class="se-trust-icon" style="background-color: var(--se-orange-soft); color: var(--se-orange);">★</div>
+                  <div><p class="text-sm font-bold" style="color: var(--se-text);">8</p><p class="text-xs" style="color: var(--se-text-muted);">Open Team Rooms</p></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="se-hero-visual">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="se-floating-chip"><span class="font-mono font-bold" style="color: var(--se-primary);">&lt;/&gt;</span> Exam Prep &amp; GPA Flow</span>
+                <span class="se-floating-chip"><span style="color: var(--se-orange);">★</span> Guest Friendly • Instant</span>
+              </div>
+              <div class="se-preview-card space-y-3">
+                <div class="flex items-center justify-between gap-3 pb-2 border-b border-slate-100">
+                  <div>
+                    <p class="se-eyebrow">Active Study Path</p>
+                    <h3 class="text-sm font-bold mt-0.5" style="color: var(--se-text);">Exam Readiness — Module 1 · Foundations</h3>
+                  </div>
+                  <span class="ah-badge" style="background-color: var(--se-green-soft); color: var(--se-green);">Step 2 / 3</span>
+                </div>
+                <div class="space-y-2">
+                  <div class="se-lesson-row is-done">
+                    <div class="flex items-center gap-2.5"><span class="flex h-6 w-6 items-center justify-center rounded-full text-white text-xs font-bold" style="background-color: var(--se-green);">✓</span><div><p class="font-semibold" style="color: var(--se-text);">Browse Past Exam Bank</p><p class="text-[11px]" style="color: var(--se-text-muted);">UTS &amp; UAS curated by topic</p></div></div>
+                    <span class="text-[11px] font-semibold" style="color: var(--se-green);">Ready</span>
+                  </div>
+                  <div class="se-lesson-row is-active">
+                    <div class="flex items-center gap-2.5"><span class="flex h-6 w-6 items-center justify-center rounded-full text-white text-xs font-bold" style="background-color: var(--se-primary);">▶</span><div><p class="font-semibold" style="color: var(--se-text);">Random Practice Set</p><p class="text-[11px]" style="color: var(--se-text-muted);">No-duplicate sampling • Notes</p></div></div>
+                    <span class="text-[11px] font-bold" style="color: var(--se-primary);">Active</span>
+                  </div>
+                  <div class="se-lesson-row is-pending">
+                    <div class="flex items-center gap-2.5"><span class="flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 text-xs font-bold" style="color: var(--se-text-muted);">3</span><div><p class="font-semibold" style="color: var(--se-text);">What-If Grade Simulation</p><p class="text-[11px]" style="color: var(--se-text-muted);">Target score &amp; GPA planner</p></div></div>
+                    <span class="text-[11px]" style="color: var(--se-text-subtle);">Next</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Categories -->
+        <section id="categories" class="space-y-5">
+          <div><span class="se-eyebrow">Explore Workspace</span><h2 class="se-h2 mt-1">Four Focused Modules, Zero Clutter</h2></div>
+          <div class="se-cat-grid">
+            <a href="#" class="se-cat-card se-cat-blue">
+              <div><div class="se-cat-icon">📚</div><h3 class="text-base font-bold" style="color: var(--se-text);">Question Bank</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-body);">Filter past UTS, UAS, and quiz problems by topic, year, and difficulty.</p></div>
+              <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-primary);"><span>12 courses</span><span>→</span></div>
+            </a>
+            <a href="#" class="se-cat-card se-cat-purple">
+              <div><div class="se-cat-icon">⚡</div><h3 class="text-base font-bold" style="color: var(--se-text);">Practice Generator</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-body);">Unbiased random sampling with private working notes and answer guard.</p></div>
+              <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-purple);"><span>4 sets saved</span><span>→</span></div>
+            </a>
+            <a href="#" class="se-cat-card se-cat-green">
+              <div><div class="se-cat-icon">📊</div><h3 class="text-base font-bold" style="color: var(--se-text);">Grade Tracker</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-body);">Weighted assessment rules, target score calculator, and what-if sliders.</p></div>
+              <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-green);"><span>5 active</span><span>→</span></div>
+            </a>
+            <a href="#" class="se-cat-card se-cat-pink">
+              <div><div class="se-cat-icon">👥</div><h3 class="text-base font-bold" style="color: var(--se-text);">Team Finder</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-body);">Join open competition rooms across Tech, Business, Design, and Science.</p></div>
+              <div class="mt-5 flex items-center justify-between text-xs font-bold" style="color: var(--se-pink);"><span>8 open rooms</span><span>→</span></div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Progress Preview -->
+        <section id="progress" class="se-progress-band">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="se-macos-window">
+              <div class="se-macos-bar">
+                <div class="se-macos-dots"><span class="se-dot se-dot-red"></span><span class="se-dot se-dot-yellow"></span><span class="se-dot se-dot-green"></span></div>
+                <span class="text-[11px] font-mono" style="color: var(--se-text-muted);">studieasy.app/grades</span>
+                <span class="text-[11px] font-semibold" style="color: var(--se-green);">Live</span>
+              </div>
+              <div class="p-5 space-y-4">
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="rounded-xl p-3 border border-slate-100 bg-slate-50"><p class="text-[11px] text-slate-500">Tracked</p><p class="mt-1 text-lg font-extrabold text-slate-900">5</p></div>
+                  <div class="rounded-xl p-3 border border-slate-100 bg-slate-50"><p class="text-[11px] text-slate-500">Practice Sets</p><p class="mt-1 text-lg font-extrabold text-slate-900">4</p></div>
+                  <div class="rounded-xl p-3 border border-slate-100 bg-slate-50"><p class="text-[11px] text-slate-500">Overall GPA</p><p class="mt-1 text-lg font-extrabold" style="color: var(--se-primary);">3.85</p></div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-4 space-y-2.5 bg-slate-50">
+                  <div class="flex items-center justify-between text-xs"><span class="font-bold text-slate-900">Semester Target Path</span><span class="font-bold" style="color: var(--se-primary);">60%</span></div>
+                  <div class="se-progress-track"><div class="se-progress-fill" style="width: 60%;"></div></div>
+                  <p class="text-[11px] text-slate-500">Next: Simulate UAS score on Grade Tracker</p>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <span class="se-eyebrow">Your Dashboard</span>
+              <h2 class="se-h2">Your Progress, Your Pace</h2>
+              <p class="text-sm leading-relaxed" style="color: var(--se-text-body);">Track weighted assessments, test hypothetical UAS scores with live sliders, and keep every practice set snapshot organized.</p>
+              <a href="#" class="ah-btn-primary">Open Grade Tracker →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how-it-works" class="space-y-6">
+          <div class="text-center max-w-xl mx-auto">
+            <span class="se-eyebrow">Simple Workflow</span>
+            <h2 class="se-h2 mt-1">How studieasy Works</h2>
+          </div>
+          <div class="se-steps-grid">
+            <div class="se-step-card"><div class="se-step-icon-wrap"><span class="se-step-badge">1</span>📚</div><h3 class="text-base font-bold" style="color: var(--se-text);">Choose Your Courses</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-muted);">Pick official catalog courses or add custom semester subjects.</p></div>
+            <div class="se-step-card"><div class="se-step-icon-wrap"><span class="se-step-badge">2</span>⚡</div><h3 class="text-base font-bold" style="color: var(--se-text);">Practice by Topic</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-muted);">Generate duplicate-free sets with private working notes.</p></div>
+            <div class="se-step-card"><div class="se-step-icon-wrap"><span class="se-step-badge">3</span>✓</div><h3 class="text-base font-bold" style="color: var(--se-text);">Track &amp; Simulate</h3><p class="mt-1.5 text-xs" style="color: var(--se-text-muted);">Calculate required target scores and join competition teams.</p></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="se-footer">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p>© 2026 studieasy — UI/UX Preview inspired by Stepora E-Learning Case Study.</p>
+          <span class="se-pill-mint">Light &amp; Dark Mode Ready</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

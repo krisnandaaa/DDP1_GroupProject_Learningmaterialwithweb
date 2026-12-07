@@ -59,13 +59,13 @@ function renderGradeTrackerCharts() {
           {
             label: 'Raw Score (0–100)',
             data: chartData.scores.map(v => v === null ? 0 : v),
-            backgroundColor: chartData.scores.map(v => v === null ? '#E2E8F0' : '#4F46E5'),
+            backgroundColor: chartData.scores.map(v => v === null ? '#E2E8F0' : '#3054DE'),
             borderRadius: 6,
           },
           {
             label: 'Weighted Contribution',
             data: chartData.contributions,
-            backgroundColor: '#10B981',
+            backgroundColor: '#1BAC85',
             borderRadius: 6,
           }
         ]
@@ -91,7 +91,7 @@ function renderGradeTrackerCharts() {
         labels: ['Earned Points', 'Remaining Weight', 'Unattained Points'],
         datasets: [{
           data: [earned, remaining, lost],
-          backgroundColor: ['#4F46E5', '#F59E0B', '#E2E8F0'],
+          backgroundColor: ['#3054DE', '#FF9A02', '#E2E8F0'],
           borderWidth: 0,
         }]
       },

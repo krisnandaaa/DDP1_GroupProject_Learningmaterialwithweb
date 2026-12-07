@@ -2,9 +2,14 @@
 
 {% block content %}
 <div class="space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <p class="text-sm text-slate-600">Browse centralized university examination questions organized by course, exam type, year, and topic.</p>
-    <div class="flex items-center gap-2.5">
+  <!-- Stepora Course Bank Banner -->
+  <div class="ah-card p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" style="background: linear-gradient(120deg, var(--se-surface) 0%, var(--se-surface-soft) 100%);">
+    <div>
+      <span class="se-eyebrow">Exam Repository</span>
+      <h2 class="text-xl font-bold text-slate-900 mt-0.5">Centralized Question Bank</h2>
+      <p class="mt-1 text-sm text-slate-600">Browse university examination questions organized by course, exam type, year, and topic.</p>
+    </div>
+    <div class="flex items-center gap-2.5 shrink-0">
       <a href="{% url 'practice:generator' %}" class="ah-btn-secondary">Practice Generator</a>
       {% if is_admin_user %}
         <a href="{% url 'question_bank:admin_manage' %}" class="ah-btn-primary">Manage Question Bank</a>
@@ -13,31 +18,37 @@
   </div>
 
   {% if courses %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       {% for course in courses %}
       <a href="{% url 'question_bank:course_detail' course.pk %}"
-         class="ah-card p-5 flex flex-col justify-between gap-4 transition hover:border-brand-300 hover:shadow-sm">
+         class="se-course-card">
         <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">{{ course.code }}</span>
-            <span class="text-xs text-slate-500">{{ course.default_credits }} SKS</span>
+          <div class="se-course-banner se-course-banner-blue" style="height: 84px; justify-content: space-between;">
+            <span class="ah-badge" style="background-color: var(--se-surface); color: var(--se-primary);">{{ course.code }}</span>
+            <span class="ah-badge" style="background-color: var(--se-green-soft); color: var(--se-green);">{{ course.default_credits }} SKS</span>
           </div>
-          <h3 class="mt-3 text-base font-semibold text-slate-900">{{ course.name }}</h3>
-          {% if course.department %}
-            <p class="mt-1 text-xs text-slate-500">{{ course.department }}</p>
-          {% endif %}
+          <div class="p-5">
+            <h3 class="text-base font-bold text-slate-900">{{ course.name }}</h3>
+            {% if course.department %}
+              <p class="mt-1 text-xs text-slate-500">{{ course.department }}</p>
+            {% endif %}
+          </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-          <span><strong class="text-slate-900 tabular-nums">{{ course.published_collections_count }}</strong> exam collections</span>
-          <span><strong class="text-slate-900 tabular-nums">{{ course.published_questions_count }}</strong> questions</span>
+        <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <div class="flex items-center gap-3">
+            <span><strong class="text-slate-900 tabular-nums">{{ course.published_collections_count }}</strong> collections</span>
+            <span>•</span>
+            <span><strong class="text-slate-900 tabular-nums">{{ course.published_questions_count }}</strong> questions</span>
+          </div>
+          <span class="se-circle-arrow">→</span>
         </div>
       </a>
       {% endfor %}
     </div>
   {% else %}
     <div class="ah-card p-10 text-center">
-      <h3 class="text-base font-semibold text-slate-900">No courses in the Question Bank yet</h3>
+      <h3 class="text-base font-bold text-slate-900">No courses in the Question Bank yet</h3>
       <p class="mt-1 text-sm text-slate-600">
         {% if is_admin_user %}
           Create a global course and upload examination PDFs to populate the repository.

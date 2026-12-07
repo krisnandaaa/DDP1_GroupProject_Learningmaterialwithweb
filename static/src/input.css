@@ -8,58 +8,61 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-white text-navy-900;
+  }
+  body.dark {
+    @apply bg-navy-900 text-slate-100;
   }
 }
 
 @layer components {
   .ah-card {
-    @apply bg-white border border-slate-200/80 rounded-xl shadow-sm;
+    @apply bg-white border border-slate-200/80 rounded-2xl shadow-sm;
   }
   .ah-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .ah-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2;
   }
   .ah-btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2;
   }
   .ah-input {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20;
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder-slate-400 shadow-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20;
   }
   .ah-label {
     @apply block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5;
   }
   .ah-badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
   .ah-tag-tech {
-    background-color: #EEF2FF;
-    color: #4338CA;
+    background-color: #EAF0FF;
+    color: #3054DE;
   }
   .ah-tag-business {
-    background-color: #FEF3C7;
-    color: #B45309;
+    background-color: #FDEEF5;
+    color: #D15C86;
   }
   .ah-tag-sports {
-    background-color: #ECFDF5;
-    color: #047857;
+    background-color: #E5F6F0;
+    color: #1BAC85;
   }
   .ah-tag-esports {
-    background-color: #F3E8FF;
-    color: #7E22CE;
+    background-color: #F1ECFF;
+    color: #7967DD;
   }
   .ah-tag-design {
-    background-color: #FCE7F3;
-    color: #BE185D;
+    background-color: #F1ECFF;
+    color: #7967DD;
   }
   .ah-tag-scientific {
-    background-color: #E0F2FE;
-    color: #0369A1;
+    background-color: #FFF6E5;
+    color: #B45309;
   }
 }
 
