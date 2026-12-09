@@ -80,3 +80,39 @@ class DashboardAndCoursesTests(TestCase):
         self.assertEqual(cfg['HOST'], 'db.example.com')
         self.assertEqual(cfg['PORT'], '5432')
         self.assertEqual(cfg['OPTIONS'], {'sslmode': 'require'})
+
+    def test_vercel_path_restore_middleware_handles_rewritten_paths(self):
+        from io import BytesIO
+        from api.index import _VercelPathRestoreMiddleware
+
+        captured = {}
+
+        def dummy_wsgi(environ, start_response):
+            captured['PATH_INFO'] = environ['PATH_INFO']
+            captured['QUERY_STRING'] = environ['QUERY_STRING']
+            start_response('200 OK', [('Content-Type', 'text/plain')])
+            return [b'ok']
+
+        mw = _VercelPathRestoreMiddleware(dummy_wsgi)
+
+        statuses = []
+        body = b''.join(
+            mw(
+                {
+                    'PATH_INFO': '/api/index.py',
+                    'QUERY_STRING': '__vercel_path=/question-bank/&page=2',
+                    'wsgi.input': BytesIO(),
+                },
+                lambda status, headers: statuses.append(status),
+            )
+        )
+        self.assertEqual(body, b'ok')
+        self.assertEqual(captured['PATH_INFO'], '/question-bank/')
+        self.assertEqual(captured['QUERY_STRING'], 'page=2')
+
+        mw(
+            {'PATH_INFO': '/api/index.py', 'QUERY_STRING': '__vercel_path=/', 'wsgi.input': BytesIO()},
+            lambda status, headers: None,
+        )
+        self.assertEqual(captured['PATH_INFO'], '/')
+        self.assertEqual(captured['QUERY_STRING'], '')
