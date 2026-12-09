@@ -116,3 +116,28 @@ class DashboardAndCoursesTests(TestCase):
         )
         self.assertEqual(captured['PATH_INFO'], '/')
         self.assertEqual(captured['QUERY_STRING'], '')
+
+    def test_vercel_asgi_path_restore_middleware_handles_http_scope(self):
+        import asyncio
+        from config.asgi import _VercelASGIPathRestoreMiddleware
+
+        captured = {}
+
+        async def dummy_asgi(scope, receive, send):
+            captured['path'] = scope['path']
+            captured['query_string'] = scope['query_string']
+
+        mw = _VercelASGIPathRestoreMiddleware(dummy_asgi)
+        asyncio.run(
+            mw(
+                {
+                    'type': 'http',
+                    'path': '/api/index.py',
+                    'query_string': b'__vercel_path=/accounts/login/&next=/',
+                },
+                None,
+                None,
+            )
+        )
+        self.assertEqual(captured['path'], '/accounts/login/')
+        self.assertEqual(captured['query_string'], b'next=%2F')
