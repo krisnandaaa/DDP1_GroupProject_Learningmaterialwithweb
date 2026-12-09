@@ -1,19 +1,19 @@
 (function () {
-  const REGISTER_OR_CODE_RE = /^\$(?:s[0-7]|t[0-9]|a[0-3]|v[01]|k[01]|gp|sp|fp|ra|zero|at|\d[\d.,]*|[0-9a-fA-F]{2,})(?:\b|$)/;
+  const MIPS_REGISTER_RE = /^\$(?:s[0-7]|t[0-9]|a[0-3]|v[01]|k[01]|gp|sp|fp|ra|zero|at)(?:\b|$)/;
 
   function looksLikeInlineMath(expr) {
     const inner = expr.trim();
-    if (!inner || inner.length > 160 || inner.includes('\n')) return false;
-    // Reject MIPS/AVR registers or currency at start of chunk
-    if (REGISTER_OR_CODE_RE.test('$' + inner)) return false;
+    if (!inner || inner.length > 240 || inner.includes('\n')) return false;
+    // Reject MIPS assembly registers like $t0, $sp, $ra
+    if (MIPS_REGISTER_RE.test('$' + inner)) return false;
     // If it contains explicit LaTeX commands, caret, subscript, or math operators, treat as math
-    if (/[\\^_{}=<>±×÷∑∫√≤≥≠≈∞]/.test(inner)) {
-      // Guard against prose between two assembly registers (e.g. "s3 merujuk ... ")
-      const wordCount = (inner.match(/\b[a-z]{3,}\b/g) || []).length;
-      if (wordCount > 4 && !/[\\^_{}]/.test(inner)) return false;
+    if (/[\\^_{}=<>±×÷∑∫√≤≥≠≈∞+\-*/|]/.test(inner)) {
+      const wordCount = (inner.match(/\b[a-z]{4,}\b/g) || []).length;
+      if (wordCount > 5 && !/[\\^_{}]/.test(inner)) return false;
       return true;
     }
-    // Single short variable or simple function call like $x$, $n$, $f(x)$
+    // Single short variable, number, or simple function call like $x$, $48$, $0.70$, $f(x)$
+    if (/^-?\d+(?:[.,]\d+)?$/.test(inner)) return true;
     if (/^[A-Za-z](?:\([A-Za-z0-9,\s]+\))?$/.test(inner)) return true;
     return false;
   }
@@ -35,7 +35,7 @@
     textNodes.forEach((textNode) => {
       const src = textNode.nodeValue;
       // Match single $...$ (not $$...$$)
-      const replaced = src.replace(/(?<!\$)\$(?!\$)([^\n$]{1,160}?)(?<!\$)\$(?!\$)/g, (full, inner) => {
+      const replaced = src.replace(/(?<!\$)\$(?!\$)([^\n$]{1,240}?)(?<!\$)\$(?!\$)/g, (full, inner) => {
         if (looksLikeInlineMath(inner)) {
           return '\\(' + inner.trim() + '\\)';
         }
@@ -102,9 +102,7 @@
     window.renderAcademicMath(document);
   });
 
-  document.body.addEventListener('htmx:afterSwap', (evt) => {
-    if (evt.detail && evt.detail.target) {
-      window.renderAcademicMath(evt.detail.target);
-    }
+  document.body.addEventListener('htmx:afterSwap', () => {
+    window.renderAcademicMath(document);
   });
 })();
