@@ -4,6 +4,13 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-sm font-bold text-slate-900">Question {{ item.order }}</span>
       <span class="ah-badge bg-slate-100 text-slate-700">{{ item.source_label_snapshot }}</span>
+      {% if item.options_snapshot %}
+        <span class="ah-badge bg-brand-50 text-brand-700 font-semibold">Pilihan Ganda</span>
+      {% elif item.question_type_snapshot == 'Short Answer' %}
+        <span class="ah-badge bg-amber-50 text-amber-700 font-semibold">Isian Singkat</span>
+      {% else %}
+        <span class="ah-badge bg-slate-100 text-slate-700 font-semibold">Uraian</span>
+      {% endif %}
       {% if item.topic_snapshot %}
         <span class="ah-badge bg-brand-50 text-brand-700">{{ item.topic_snapshot }}</span>
       {% endif %}
@@ -53,43 +60,153 @@
   {% endif %}
 
   {% if item.options_snapshot %}
-    <ul class="space-y-2">
-      {% for opt in item.options_snapshot %}
-        <li class="math-render rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 flex gap-2">
-          <span class="font-semibold text-brand-700">{{ opt.label }}.</span>
-          <span>{{ opt.text|format_math }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  {% endif %}
+    <!-- Interactive Multiple Choice (PG) UI -->
+    <form hx-post="{% url 'practice:item_update' practice_set.pk item.pk %}"
+          hx-target="#practice-item-{{ item.pk }}"
+          hx-swap="outerHTML"
+          class="space-y-3 pt-1"
+          x-data="{
+            selected: '{{ item.user_answer|escapejs }}',
+            checked: false,
+            correctLabel: '{% for opt in item.options_snapshot %}{% if opt.is_correct %}{{ opt.label|escapejs }}{% endif %}{% endfor %}' || '{{ item.answer_key_snapshot|slice:":1"|upper|escapejs }}'
+          }">
+      {% csrf_token %}
+      <p class="ah-label">Pilih Satu Jawaban</p>
+      <div class="space-y-2.5">
+        {% for opt in item.options_snapshot %}
+          <label class="se-mcq-option math-render text-sm text-slate-800"
+                 :class="{
+                   'is-correct': checked && '{{ opt.label|escapejs }}' === correctLabel,
+                   'is-wrong': checked && selected === '{{ opt.label|escapejs }}' && '{{ opt.label|escapejs }}' !== correctLabel,
+                   'is-selected': !checked && selected === '{{ opt.label|escapejs }}'
+                 }"
+                 @click="selected = '{{ opt.label|escapejs }}'; checked = false">
+            <input type="radio"
+                   name="user_answer"
+                   value="{{ opt.label }}"
+                   class="sr-only"
+                   :checked="selected === '{{ opt.label|escapejs }}'">
+            <span class="se-mcq-letter">{{ opt.label }}</span>
+            <span class="flex-1 leading-relaxed">{{ opt.text|format_math }}</span>
+            <span x-show="checked && '{{ opt.label|escapejs }}' === correctLabel" style="display: none;" class="text-xs font-bold text-emerald-700 shrink-0">✓ Benar</span>
+            <span x-show="checked && selected === '{{ opt.label|escapejs }}' && '{{ opt.label|escapejs }}' !== correctLabel" style="display: none;" class="text-xs font-bold text-red-600 shrink-0">✗ Salah</span>
+          </label>
+        {% endfor %}
+      </div>
 
-  <!-- Scratchpad / Answer notes -->
-  <form hx-post="{% url 'practice:item_update' practice_set.pk item.pk %}"
-        hx-target="#practice-item-{{ item.pk }}"
-        hx-swap="outerHTML"
-        class="space-y-2 pt-2">
-    {% csrf_token %}
-    <label class="ah-label">Your Working Notes / Answer</label>
-    <textarea name="user_answer" rows="2" placeholder="Write your solution attempt or notes..." class="ah-input text-xs">{{ item.user_answer }}</textarea>
-    <div class="flex items-center justify-between gap-3">
-      <button type="submit" class="ah-btn-secondary text-xs py-1.5">Save Notes</button>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2">
+          <button type="submit" class="ah-btn-secondary text-xs py-1.5">Simpan Pilihan</button>
+          {% if not item.answer_hidden_snapshot and item.answer_key_snapshot %}
+            <button type="button"
+                    @click="checked = !checked"
+                    :disabled="!selected && !checked"
+                    class="ah-btn-primary text-xs py-1.5">
+              <span x-text="checked ? 'Sembunyikan Kunci' : 'Periksa Jawaban'"></span>
+            </button>
+          {% endif %}
+        </div>
+        {% if item.user_answer %}
+          <span class="text-xs text-slate-500">Tersimpan: <strong class="text-slate-800">{{ item.user_answer }}</strong></span>
+        {% endif %}
+      </div>
 
       {% if not item.answer_hidden_snapshot and item.answer_key_snapshot %}
-        <div x-data="{ open: false }" class="text-right">
-          <button type="button" @click="open = !open" class="text-xs font-semibold text-brand-700 hover:text-brand-800">
-            <span x-text="open ? 'Hide Answer Key' : 'Show Answer Key'"></span>
-          </button>
-          <div x-show="open" style="display: none;" class="math-render mt-2 text-left rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950">
-            <p class="font-semibold">Answer Key:</p>
-            <p class="mt-1 whitespace-pre-line">{{ item.answer_key_snapshot|format_math }}</p>
-            {% if item.explanation_snapshot %}
-              <p class="mt-2 pt-2 border-t border-emerald-200 whitespace-pre-line">{{ item.explanation_snapshot|format_math }}</p>
-            {% endif %}
-          </div>
+        <div x-show="checked" style="display: none;" class="math-render rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950 space-y-1.5">
+          <p class="font-semibold">
+            <span x-show="selected && selected === correctLabel" class="text-emerald-700">✓ Jawaban Anda benar!</span>
+            <span x-show="selected && selected !== correctLabel" class="text-red-700">✗ Belum tepat. Kunci jawaban: {{ item.answer_key_snapshot|format_math }}</span>
+            <span x-show="!selected">Kunci Jawaban: {{ item.answer_key_snapshot|format_math }}</span>
+          </p>
+          {% if item.explanation_snapshot %}
+            <p class="pt-1.5 border-t border-emerald-200 whitespace-pre-line leading-relaxed">{{ item.explanation_snapshot|format_math }}</p>
+          {% endif %}
         </div>
       {% elif item.answer_hidden_snapshot %}
         <span class="text-[11px] text-slate-400 italic">Answer key hidden by administrator</span>
       {% endif %}
-    </div>
-  </form>
+    </form>
+
+  {% elif item.question_type_snapshot == 'Short Answer' %}
+    <!-- Interactive Short Answer (Isian Singkat) UI -->
+    <form hx-post="{% url 'practice:item_update' practice_set.pk item.pk %}"
+          hx-target="#practice-item-{{ item.pk }}"
+          hx-swap="outerHTML"
+          class="space-y-3 pt-1"
+          x-data="{
+            answer: '{{ item.user_answer|escapejs }}',
+            checked: false,
+            expected: '{{ item.answer_key_snapshot|escapejs }}',
+            isMatch() {
+              return this.answer.trim().toLowerCase() === this.expected.trim().toLowerCase();
+            }
+          }">
+      {% csrf_token %}
+      <label class="ah-label">Jawaban Isian Singkat</label>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input type="text"
+               name="user_answer"
+               x-model="answer"
+               @input="checked = false"
+               placeholder="Ketik jawaban singkat Anda di sini..."
+               class="ah-input text-sm flex-1">
+        <button type="submit" class="ah-btn-secondary text-xs py-2 shrink-0">Simpan</button>
+        {% if not item.answer_hidden_snapshot and item.answer_key_snapshot %}
+          <button type="button"
+                  @click="checked = !checked"
+                  class="ah-btn-primary text-xs py-2 shrink-0">
+            <span x-text="checked ? 'Sembunyikan' : 'Periksa Jawaban'"></span>
+          </button>
+        {% endif %}
+      </div>
+
+      {% if not item.answer_hidden_snapshot and item.answer_key_snapshot %}
+        <div x-show="checked" style="display: none;"
+             class="math-render rounded-lg border p-3.5 text-xs space-y-1.5"
+             :class="isMatch() ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : 'border-amber-200 bg-amber-50 text-amber-950'">
+          <p class="font-semibold">
+            <span x-show="isMatch()">✓ Jawaban cocok dengan kunci jawaban!</span>
+            <span x-show="!isMatch()">Kunci Jawaban:</span>
+          </p>
+          <p class="font-medium whitespace-pre-line">{{ item.answer_key_snapshot|format_math }}</p>
+          {% if item.explanation_snapshot %}
+            <p class="pt-1.5 border-t border-slate-200/70 whitespace-pre-line leading-relaxed">{{ item.explanation_snapshot|format_math }}</p>
+          {% endif %}
+        </div>
+      {% elif item.answer_hidden_snapshot %}
+        <span class="text-[11px] text-slate-400 italic">Answer key hidden by administrator</span>
+      {% endif %}
+    </form>
+
+  {% else %}
+    <!-- Essay / Uraian Scratchpad UI -->
+    <form hx-post="{% url 'practice:item_update' practice_set.pk item.pk %}"
+          hx-target="#practice-item-{{ item.pk }}"
+          hx-swap="outerHTML"
+          class="space-y-2 pt-2">
+      {% csrf_token %}
+      <label class="ah-label">Jawaban Uraian / Langkah Penyelesaian</label>
+      <textarea name="user_answer" rows="3" placeholder="Tulis langkah penyelesaian atau jawaban uraian Anda..." class="ah-input text-xs">{{ item.user_answer }}</textarea>
+      <div class="flex items-center justify-between gap-3">
+        <button type="submit" class="ah-btn-secondary text-xs py-1.5">Simpan Jawaban</button>
+
+        {% if not item.answer_hidden_snapshot and item.answer_key_snapshot %}
+          <div x-data="{ open: false }" class="text-right">
+            <button type="button" @click="open = !open" class="text-xs font-semibold text-brand-700 hover:text-brand-800">
+              <span x-text="open ? 'Sembunyikan Pembahasan' : 'Lihat Kunci & Pembahasan'"></span>
+            </button>
+            <div x-show="open" style="display: none;" class="math-render mt-2 text-left rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950">
+              <p class="font-semibold">Kunci Jawaban:</p>
+              <p class="mt-1 whitespace-pre-line">{{ item.answer_key_snapshot|format_math }}</p>
+              {% if item.explanation_snapshot %}
+                <p class="mt-2 pt-2 border-t border-emerald-200 whitespace-pre-line">{{ item.explanation_snapshot|format_math }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% elif item.answer_hidden_snapshot %}
+          <span class="text-[11px] text-slate-400 italic">Answer key hidden by administrator</span>
+        {% endif %}
+      </div>
+    </form>
+  {% endif %}
 </div>

@@ -29,7 +29,9 @@
         {% endif %}
       </div>
       <div class="flex items-center gap-2">
-        <span class="ah-badge bg-slate-100 text-slate-600">{{ question.get_question_type_display }}</span>
+        <span class="ah-badge bg-slate-100 text-slate-600">
+          {% if question.question_type == 'MCQ' %}Pilihan Ganda{% elif question.question_type == 'SHORT_ANSWER' %}Isian Singkat{% else %}Uraian{% endif %}
+        </span>
         <span class="ah-badge {% if question.difficulty == 'EASY' %}bg-emerald-50 text-emerald-700{% elif question.difficulty == 'HARD' %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %}">
           {{ question.get_difficulty_display }}
         </span>
@@ -58,36 +60,117 @@
     {% endif %}
 
     {% if question.options.all %}
-      <div class="space-y-2 pt-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Options</p>
-        <ul class="space-y-2">
+      <!-- Interactive PG UI on Question Detail -->
+      <div class="space-y-3 pt-2"
+           x-data="{
+             selected: '',
+             checked: false,
+             correctLabel: '{% for opt in question.options.all %}{% if opt.is_correct %}{{ opt.label|escapejs }}{% endif %}{% endfor %}' || '{{ question.answer_key|slice:":1"|upper|escapejs }}'
+           }">
+        <p class="ah-label">Pilih Jawaban Anda</p>
+        <div class="space-y-2.5">
           {% for opt in question.options.all %}
-            <li class="math-render rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 flex gap-2.5">
-              <span class="font-semibold text-brand-700">{{ opt.label }}.</span>
-              <span>{{ opt.text|format_math }}</span>
-            </li>
+            <label class="se-mcq-option math-render text-sm text-slate-800"
+                   :class="{
+                     'is-correct': checked && '{{ opt.label|escapejs }}' === correctLabel,
+                     'is-wrong': checked && selected === '{{ opt.label|escapejs }}' && '{{ opt.label|escapejs }}' !== correctLabel,
+                     'is-selected': !checked && selected === '{{ opt.label|escapejs }}'
+                   }"
+                   @click="selected = '{{ opt.label|escapejs }}'; checked = false">
+              <input type="radio" name="qb_choice" value="{{ opt.label }}" class="sr-only" :checked="selected === '{{ opt.label|escapejs }}'">
+              <span class="se-mcq-letter">{{ opt.label }}</span>
+              <span class="flex-1 leading-relaxed">{{ opt.text|format_math }}</span>
+              <span x-show="checked && '{{ opt.label|escapejs }}' === correctLabel" style="display: none;" class="text-xs font-bold text-emerald-700 shrink-0">✓ Benar</span>
+              <span x-show="checked && selected === '{{ opt.label|escapejs }}' && '{{ opt.label|escapejs }}' !== correctLabel" style="display: none;" class="text-xs font-bold text-red-600 shrink-0">✗ Salah</span>
+            </label>
           {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
+        </div>
 
-    {% if can_view_answer and question.answer_key %}
-      <div x-data="{ open: false }" class="pt-4 border-t border-slate-100">
-        <button type="button" @click="open = !open" class="ah-btn-secondary text-xs">
-          <span x-text="open ? 'Hide Answer Key' : 'Reveal Answer Key'"></span>
-        </button>
-        <div x-show="open" style="display: none;" class="math-render mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950 space-y-2">
-          <p class="font-semibold">Answer Key</p>
-          <p class="whitespace-pre-line">{{ question.answer_key|format_math }}</p>
-          {% if question.explanation %}
-            <p class="pt-2 border-t border-emerald-200/80 text-xs text-emerald-900 whitespace-pre-line">{{ question.explanation|format_math }}</p>
+        {% if can_view_answer and question.answer_key %}
+          <div class="pt-2">
+            <button type="button" @click="checked = !checked" class="ah-btn-primary text-xs">
+              <span x-text="checked ? 'Sembunyikan Kunci & Pembahasan' : 'Periksa Jawaban'"></span>
+            </button>
+          </div>
+          <div x-show="checked" style="display: none;" class="math-render rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950 space-y-2">
+            <p class="font-semibold">
+              <span x-show="selected && selected === correctLabel" class="text-emerald-700">✓ Jawaban Anda benar!</span>
+              <span x-show="selected && selected !== correctLabel" class="text-red-700">✗ Kurang tepat. Kunci jawaban: {{ question.answer_key|format_math }}</span>
+              <span x-show="!selected">Kunci Jawaban: {{ question.answer_key|format_math }}</span>
+            </p>
+            {% if question.explanation %}
+              <p class="pt-2 border-t border-emerald-200/80 text-xs text-emerald-900 whitespace-pre-line">{{ question.explanation|format_math }}</p>
+            {% endif %}
+          </div>
+        {% elif question.hide_answer_key %}
+          <p class="text-xs text-slate-500 italic pt-2">Answer key is hidden by the administrator for independent practice.</p>
+        {% endif %}
+      </div>
+
+    {% elif question.question_type == 'SHORT_ANSWER' %}
+      <!-- Interactive Isian Singkat UI on Question Detail -->
+      <div class="space-y-3 pt-2 border-t border-slate-100"
+           x-data="{
+             answer: '',
+             checked: false,
+             expected: '{{ question.answer_key|escapejs }}',
+             isMatch() {
+               return this.answer.trim().toLowerCase() === this.expected.trim().toLowerCase();
+             }
+           }">
+        <label class="ah-label">Coba Jawab (Isian Singkat)</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" x-model="answer" @input="checked = false"
+                 placeholder="Ketik jawaban singkat Anda..." class="ah-input text-sm flex-1">
+          {% if can_view_answer and question.answer_key %}
+            <button type="button" @click="checked = !checked" class="ah-btn-primary text-xs shrink-0">
+              <span x-text="checked ? 'Sembunyikan' : 'Periksa Jawaban'"></span>
+            </button>
           {% endif %}
         </div>
+
+        {% if can_view_answer and question.answer_key %}
+          <div x-show="checked" style="display: none;"
+               class="math-render rounded-lg border p-4 text-sm space-y-2"
+               :class="isMatch() ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950' : 'border-amber-200 bg-amber-50/70 text-amber-950'">
+            <p class="font-semibold">
+              <span x-show="isMatch()">✓ Jawaban cocok dengan kunci jawaban!</span>
+              <span x-show="!isMatch()">Kunci Jawaban:</span>
+            </p>
+            <p class="whitespace-pre-line">{{ question.answer_key|format_math }}</p>
+            {% if question.explanation %}
+              <p class="pt-2 border-t border-slate-200/70 text-xs whitespace-pre-line">{{ question.explanation|format_math }}</p>
+            {% endif %}
+          </div>
+        {% elif question.hide_answer_key %}
+          <p class="text-xs text-slate-500 italic">Answer key is hidden by the administrator for independent practice.</p>
+        {% endif %}
       </div>
-    {% elif question.hide_answer_key %}
-      <div class="pt-4 border-t border-slate-100">
-        <p class="text-xs text-slate-500 italic">Answer key is hidden by the administrator for independent practice.</p>
-      </div>
+
+    {% else %}
+      <!-- Essay / Uraian UI -->
+      {% if can_view_answer and question.answer_key %}
+        <div x-data="{ open: false }" class="pt-4 border-t border-slate-100 space-y-3">
+          <div>
+            <label class="ah-label">Coret-Coretan / Jawaban Uraian (Opsional)</label>
+            <textarea rows="3" placeholder="Tulis langkah penyelesaian Anda sebelum membuka pembahasan..." class="ah-input text-sm"></textarea>
+          </div>
+          <button type="button" @click="open = !open" class="ah-btn-secondary text-xs">
+            <span x-text="open ? 'Sembunyikan Kunci & Pembahasan' : 'Lihat Kunci & Pembahasan'"></span>
+          </button>
+          <div x-show="open" style="display: none;" class="math-render mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950 space-y-2">
+            <p class="font-semibold">Kunci Jawaban</p>
+            <p class="whitespace-pre-line">{{ question.answer_key|format_math }}</p>
+            {% if question.explanation %}
+              <p class="pt-2 border-t border-emerald-200/80 text-xs text-emerald-900 whitespace-pre-line">{{ question.explanation|format_math }}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% elif question.hide_answer_key %}
+        <div class="pt-4 border-t border-slate-100">
+          <p class="text-xs text-slate-500 italic">Answer key is hidden by the administrator for independent practice.</p>
+        </div>
+      {% endif %}
     {% endif %}
   </div>
 </div>
