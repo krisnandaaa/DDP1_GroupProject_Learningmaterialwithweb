@@ -118,20 +118,33 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
                 if is_non_question_text(prompt, collection_title=col.title):
                     continue
                 answer_key = q_data.get('answer_key', '') or embedded_sol
+                explanation = q_data.get('explanation', '')
+                latex_expr = q_data.get('latex_expression', '')
                 if q_type not in dict(Question.QUESTION_TYPE_CHOICES):
                     q_type = Question.TYPE_ESSAY
                 difficulty = q_data.get('difficulty', Question.DIFF_MEDIUM)
                 if difficulty not in dict(Question.DIFFICULTY_CHOICES):
                     difficulty = Question.DIFF_MEDIUM
 
+                q_topic = topic
+                custom_topic = (q_data.get('topic') or '').strip()
+                if custom_topic:
+                    ct_key = (course.pk, custom_topic)
+                    if ct_key not in topic_cache:
+                        ct_obj, _ = Topic.objects.get_or_create(course=course, name=custom_topic)
+                        topic_cache[ct_key] = ct_obj
+                    q_topic = topic_cache[ct_key]
+
                 question = Question.objects.create(
                     collection=col,
                     question_number=q_data.get('number') or q_idx,
-                    topic=topic,
+                    topic=q_topic,
                     difficulty=difficulty,
                     question_type=q_type,
                     prompt_text=prompt,
+                    latex_expression=latex_expr,
                     answer_key=answer_key,
+                    explanation=explanation,
                     hide_answer_key=False,
                     is_published=True,
                 )
@@ -145,7 +158,7 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
                                 question=question,
                                 label=(opt.get('label') or 'A')[:5],
                                 text=clean_question_text(opt.get('text', '')),
-                                is_correct=(opt.get('label', '').upper() == ans),
+                                is_correct=bool(opt.get('is_correct')) or (opt.get('label', '').upper() == ans),
                             )
                             for opt in options
                             if opt.get('text', '').strip()

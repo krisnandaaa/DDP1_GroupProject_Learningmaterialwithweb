@@ -1132,3 +1132,72 @@ body.dark [data-latex-block] {
   border-color: rgba(255, 255, 255, 0.15) !important;
   color: #F8FAFC !important;
 }
+
+
+/* Interactive MCQ & Short-Answer Practice Controls */
+.se-mcq-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--se-border);
+  background-color: var(--se-surface);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.se-mcq-option:hover {
+  border-color: rgba(48, 84, 222, 0.45);
+  background-color: var(--se-surface-soft);
+}
+
+.se-mcq-option.is-selected {
+  border-color: var(--se-primary);
+  background-color: var(--se-primary-soft);
+  box-shadow: 0 0 0 2px rgba(48, 84, 222, 0.14);
+}
+
+.se-mcq-option.is-correct {
+  border-color: #10B981;
+  background-color: #ECFDF5;
+}
+
+.se-mcq-option.is-wrong {
+  border-color: #EF4444;
+  background-color: #FEF2F2;
+}
+
+.se-mcq-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--se-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--se-primary);
+  background-color: var(--se-surface);
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.se-mcq-option.is-selected .se-mcq-letter {
+  background-color: var(--se-primary);
+  border-color: var(--se-primary);
+  color: #FFFFFF;
+}
+
+.se-mcq-option.is-correct .se-mcq-letter {
+  background-color: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+
+.se-mcq-option.is-wrong .se-mcq-letter {
+  background-color: #EF4444;
+  border-color: #EF4444;
+  color: #FFFFFF;
+}
