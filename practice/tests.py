@@ -177,3 +177,49 @@ class PracticeGeneratorAndIsolationTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'data-latex-block')
         self.assertContains(resp, 'math-render')
+
+    def test_moodle_boilerplate_and_missing_math_holes_cleaned_and_filtered(self):
+        from question_bank.services import clean_question_text, format_math_expressions, is_non_question_text
+
+        moodle_junk = (
+            'Started on Monday, 9 February 2026, 8:15 AM State Finished Completed on Thursday, 12 February 2026, 7:00 AM '
+            'Time taken 2 days 22 hours Grade\n\n100.00 out of 100.00 Home / My courses / PROG. S1 FAK. REGULER / '
+            'REG - Genap 2025/2026 / [Reg] Matematika Diskret 2 / Pre-Class Quiz / Pre-Class Quiz 02 '
+            'Lengkapi faktorisasi dari bilangan 31941 berikut:\n\n31941 = 3^ 3 7 13 ^2 (Catatan:\n\n^ bermakna ) 2 5 11 '
+            'Your answer is correct.'
+        )
+        cleaned = clean_question_text(moodle_junk)
+        self.assertNotIn('Started on', cleaned)
+        self.assertNotIn('Home / My courses', cleaned)
+        self.assertNotIn('Your answer is correct', cleaned)
+        self.assertTrue(is_non_question_text(cleaned))
+
+        math_formatted = format_math_expressions(
+            'Untuk a,b, dan m bilangan bulat, serta m > 0, buktikan: "Jika a mod m = b mod m maka berlaku a ≡ b(mod m)"'
+        )
+        self.assertIn('\\(m > 0\\)', math_formatted)
+        self.assertIn('\\(a \\bmod m = b \\bmod m\\)', math_formatted)
+        self.assertIn('\\(a \\equiv b \\pmod{m}\\)', math_formatted)
+
+        linalg = format_math_expressions(
+            clean_question_text('Diketahui T = T1oT2 dengan T1: R2 \U0001f86aR2, 4x 9, dan T-1 apabila ada')
+        )
+        self.assertIn('\\(T = T_{1} \\circ T_{2}\\)', linalg)
+        self.assertIn('\\(T_1: \\mathbb{R}^{2} \\to \\mathbb{R}^{2}\\)', linalg)
+        self.assertIn('\\(4 \\times 9\\)', linalg)
+        self.assertIn('\\(T^{-1}\\)', linalg)
+
+        mat_fmt = format_math_expressions('Diberikan matriks 2 1 0 0 2 1 1 1 1 A dengan bT = [3 2 1] dan det(A)')
+        self.assertIn('$$A = \\begin{bmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 1 \\\\ 1 & 1 & 1 \\end{bmatrix}$$', mat_fmt)
+        self.assertIn('\\(b^{T} = \\begin{bmatrix} 3 & 2 & 1 \\end{bmatrix}\\)', mat_fmt)
+        self.assertIn('\\(\\det(A)\\)', mat_fmt)
+
+        calc_fmt = format_math_expressions(
+            'x = cos(t); y = ln(sec(t) + tan(t)) - sin(t) ketika 0 < t < π 3 (a) Tentukan dy dx saat t = π 4 (b) Tentukan d2y dx2 dan x= 3t2 + 4'
+        )
+        self.assertIn('\\(x = \\cos(t)\\)', calc_fmt)
+        self.assertIn('\\(0 < t < \\frac{\\pi}{3}\\)', calc_fmt)
+        self.assertIn('\\(\\frac{dy}{dx}\\)', calc_fmt)
+        self.assertIn('\\(t = \\frac{\\pi}{4}\\)', calc_fmt)
+        self.assertIn('\\(\\frac{d^{2}y}{dx^{2}}\\)', calc_fmt)
+        self.assertIn('\\(x= 3t^{2} + 4\\)', calc_fmt)

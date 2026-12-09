@@ -55,51 +55,68 @@
         hx-target="#question-results"
         hx-trigger="change, keyup delay:300ms from:#search-q"
         method="get"
-        class="ah-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-    <div class="lg:col-span-2">
-      <label for="search-q" class="ah-label">Search</label>
-      <input type="search" id="search-q" name="q" value="{{ filters.q }}"
-             placeholder="Search prompt or topic..." class="ah-input">
+        class="ah-card p-4 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="lg:col-span-2">
+        <label for="search-q" class="ah-label">Search</label>
+        <input type="search" id="search-q" name="q" value="{{ filters.q }}"
+               placeholder="Search prompt or topic..." class="ah-input">
+      </div>
+
+      <div>
+        <label class="ah-label">Exam Type</label>
+        <select name="exam_type" class="ah-input">
+          <option value="">All types</option>
+          {% for val, label in exam_type_choices %}
+            <option value="{{ val }}" {% if filters.exam_type == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="ah-label">Year</label>
+        <select name="year" class="ah-input">
+          <option value="">All years</option>
+          {% for yr in years %}
+            <option value="{{ yr }}" {% if filters.year == yr|stringformat:'s' %}selected{% endif %}>{{ yr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="ah-label">Topic</label>
+        <select name="topic" class="ah-input">
+          <option value="">All topics</option>
+          {% for t in topics %}
+            <option value="{{ t.pk }}" {% if filters.topic == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="ah-label">Difficulty</label>
+        <select name="difficulty" class="ah-input">
+          <option value="">Any difficulty</option>
+          {% for val, label in difficulty_choices %}
+            <option value="{{ val }}" {% if filters.difficulty == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
     </div>
 
-    <div>
-      <label class="ah-label">Exam Type</label>
-      <select name="exam_type" class="ah-input">
-        <option value="">All types</option>
-        {% for val, label in exam_type_choices %}
-          <option value="{{ val }}" {% if filters.exam_type == val %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div>
-      <label class="ah-label">Year</label>
-      <select name="year" class="ah-input">
-        <option value="">All years</option>
-        {% for yr in years %}
-          <option value="{{ yr }}" {% if filters.year == yr|stringformat:'s' %}selected{% endif %}>{{ yr }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div>
-      <label class="ah-label">Topic</label>
-      <select name="topic" class="ah-input">
-        <option value="">All topics</option>
-        {% for t in topics %}
-          <option value="{{ t.pk }}" {% if filters.topic == t.pk|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div>
-      <label class="ah-label">Difficulty</label>
-      <select name="difficulty" class="ah-input">
-        <option value="">Any difficulty</option>
-        {% for val, label in difficulty_choices %}
-          <option value="{{ val }}" {% if filters.difficulty == val %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div class="w-full sm:w-56">
+        <label class="ah-label">Question Type</label>
+        <select name="question_type" class="ah-input">
+          <option value="">All question types</option>
+          {% for val, label in question_type_choices %}
+            <option value="{{ val }}" {% if filters.question_type == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a href="{% url 'question_bank:course_detail' course.pk %}" class="text-xs font-semibold text-brand-700 hover:text-brand-800">
+        Reset filters
+      </a>
     </div>
   </form>
 

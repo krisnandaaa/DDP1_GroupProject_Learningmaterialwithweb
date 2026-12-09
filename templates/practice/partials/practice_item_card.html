@@ -1,3 +1,4 @@
+{% load math_filters %}
 <div id="practice-item-{{ item.pk }}" class="ah-card p-6 space-y-4 {% if item.is_flagged %}border-amber-300{% endif %}">
   <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
     <div class="flex flex-wrap items-center gap-2">
@@ -32,7 +33,7 @@
     </div>
   </div>
 
-  <div class="math-render text-sm text-slate-900 leading-relaxed whitespace-pre-line">{{ item.prompt_snapshot }}</div>
+  <div class="math-render text-sm text-slate-900 leading-relaxed whitespace-pre-line">{{ item.prompt_snapshot|format_math }}</div>
 
   {% if item.latex_snapshot %}
     <div data-latex-block class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 overflow-x-auto">
@@ -56,7 +57,7 @@
       {% for opt in item.options_snapshot %}
         <li class="math-render rounded-lg border border-slate-200 px-3.5 py-2 text-sm text-slate-800 flex gap-2">
           <span class="font-semibold text-brand-700">{{ opt.label }}.</span>
-          <span>{{ opt.text }}</span>
+          <span>{{ opt.text|format_math }}</span>
         </li>
       {% endfor %}
     </ul>
@@ -80,9 +81,9 @@
           </button>
           <div x-show="open" style="display: none;" class="math-render mt-2 text-left rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950">
             <p class="font-semibold">Answer Key:</p>
-            <p class="mt-1 whitespace-pre-line">{{ item.answer_key_snapshot }}</p>
+            <p class="mt-1 whitespace-pre-line">{{ item.answer_key_snapshot|format_math }}</p>
             {% if item.explanation_snapshot %}
-              <p class="mt-2 pt-2 border-t border-emerald-200 whitespace-pre-line">{{ item.explanation_snapshot }}</p>
+              <p class="mt-2 pt-2 border-t border-emerald-200 whitespace-pre-line">{{ item.explanation_snapshot|format_math }}</p>
             {% endif %}
           </div>
         </div>

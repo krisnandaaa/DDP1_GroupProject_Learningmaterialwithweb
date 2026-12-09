@@ -4,7 +4,13 @@ from pathlib import Path
 from django.db import transaction
 from courses.models import Course
 from question_bank.models import ExamCollection, Question, QuestionOption, Topic
-from question_bank.services.question_quality import clean_question_text, is_non_question_text
+from question_bank.services.question_quality import (
+    clean_question_text,
+    has_corrupted_options,
+    is_essay_subquestions_not_mcq,
+    is_non_question_text,
+    split_embedded_solution,
+)
 
 
 SEED_FILE = Path(__file__).resolve().parent / 'data' / 'pacil_question_bank.json'
@@ -95,10 +101,23 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
             topic = topic_cache[topic_key]
 
             for q_idx, q_data in enumerate(col_data.get('questions', []), start=1):
-                prompt = clean_question_text(q_data.get('prompt') or '')
-                if is_non_question_text(prompt, collection_title=col.title):
+                raw_prompt = clean_question_text(q_data.get('prompt') or '')
+                prompt, embedded_sol = split_embedded_solution(raw_prompt)
+                options = q_data.get('options') or []
+                if options and has_corrupted_options(options):
                     continue
                 q_type = q_data.get('question_type', Question.TYPE_ESSAY)
+                if options and is_essay_subquestions_not_mcq(options):
+                    sub_lines = [
+                        f"{(o.get('label') or 'a').lower()}. {clean_question_text(o.get('text') or '')}"
+                        for o in options
+                    ]
+                    prompt = (prompt + '\n\n' + '\n'.join(sub_lines)).strip()
+                    options = []
+                    q_type = Question.TYPE_ESSAY
+                if is_non_question_text(prompt, collection_title=col.title):
+                    continue
+                answer_key = q_data.get('answer_key', '') or embedded_sol
                 if q_type not in dict(Question.QUESTION_TYPE_CHOICES):
                     q_type = Question.TYPE_ESSAY
                 difficulty = q_data.get('difficulty', Question.DIFF_MEDIUM)
@@ -112,13 +131,12 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
                     difficulty=difficulty,
                     question_type=q_type,
                     prompt_text=prompt,
-                    answer_key=q_data.get('answer_key', ''),
+                    answer_key=answer_key,
                     hide_answer_key=False,
                     is_published=True,
                 )
                 created_questions += 1
 
-                options = q_data.get('options') or []
                 if options:
                     ans = (q_data.get('answer_key') or '').strip().upper()
                     QuestionOption.objects.bulk_create(
@@ -126,7 +144,7 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
                             QuestionOption(
                                 question=question,
                                 label=(opt.get('label') or 'A')[:5],
-                                text=opt.get('text', ''),
+                                text=clean_question_text(opt.get('text', '')),
                                 is_correct=(opt.get('label', '').upper() == ans),
                             )
                             for opt in options

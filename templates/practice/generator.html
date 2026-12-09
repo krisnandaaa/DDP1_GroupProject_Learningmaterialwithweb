@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label for="{{ form.year.id_for_label }}" class="ah-label">Academic Year (Optional)</label>
           {{ form.year }}
@@ -70,6 +70,11 @@
         <div>
           <label for="{{ form.difficulty.id_for_label }}" class="ah-label">Difficulty</label>
           {{ form.difficulty }}
+        </div>
+
+        <div>
+          <label for="{{ form.question_type.id_for_label }}" class="ah-label">Question Type</label>
+          {{ form.question_type }}
         </div>
       </div>
 

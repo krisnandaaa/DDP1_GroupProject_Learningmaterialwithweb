@@ -193,3 +193,67 @@ class QuestionBankPermissionsAndPDFTests(TestCase):
         self.assertContains(resp, 'math-render.js')
         self.assertContains(resp, 'math-render')
         self.assertContains(resp, 'data-latex-block')
+
+    def test_pdf_extractor_splits_embedded_solution_and_handles_superscripts(self):
+        from question_bank.services import split_text_into_candidate_questions
+
+        raw = (
+            'UTS Kalkulus 1 Gasal 24/25\n'
+            'Nama/NPM: ________\n'
+            '1. Hitunglah integral berikut.\n'
+            'Jawaban:\n'
+            'Gunakan substitusi u = x^2.\n'
+            '2. Buktikan bahwa n^2 + n selalu genap.\n'
+        )
+        items = split_text_into_candidate_questions(raw)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]['prompt'], 'Hitunglah integral berikut.')
+        self.assertIn('substitusi', items[0]['answer_key'])
+        self.assertIn('\\(n^{2}\\)', items[1]['prompt'])
+
+    def test_pdf_extractor_keeps_essay_subquestions_as_essay_not_mcq(self):
+        from question_bank.services import split_text_into_candidate_questions
+
+        raw = (
+            '1. Diberikan matriks 2 1 0 0 2 1 1 1 1 A\n'
+            'a. Tentukan A^-1 dengan menggunakan operasi baris elementer.\n'
+            'b. Hitung det(A) dengan informasi obe tersebut.\n'
+            'c. Pergunakan jawaban a untuk menyelesaikan SPL Ax = b dengan bT = [3 2 1]. Halaman 6 dari 8 halaman\n'
+        )
+        items = split_text_into_candidate_questions(raw)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]['question_type'], 'ESSAY')
+        self.assertEqual(items[0]['options'], [])
+        self.assertIn('a. Tentukan', items[0]['prompt'])
+        self.assertNotIn('Halaman 6 dari 8', items[0]['prompt'])
+
+    def test_validate_and_extract_pdf_falls_back_to_pypdf_when_pymupdf_missing(self):
+        import builtins
+        import sys
+        from types import ModuleType, SimpleNamespace
+        from unittest.mock import patch
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from question_bank.services import validate_and_extract_pdf
+
+        fake_reader_page = SimpleNamespace(
+            extract_text=lambda: '1\n1. Hitung determinan matriks identitas 3x3.\nHal. 1 dari 1'
+        )
+        fake_pypdf = ModuleType('pypdf')
+        fake_pypdf.PdfReader = lambda _stream: SimpleNamespace(pages=[fake_reader_page])
+
+        real_import = builtins.__import__
+
+        def _fake_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == 'pymupdf':
+                raise ImportError('pymupdf omitted in slim serverless build')
+            return real_import(name, globals, locals, fromlist, level)
+
+        uploaded = SimpleUploadedFile('sample.pdf', b'%PDF-1.4\n%fake-body', content_type='application/pdf')
+        with patch.dict(sys.modules, {'pypdf': fake_pypdf}):
+            with patch('builtins.__import__', side_effect=_fake_import):
+                result = validate_and_extract_pdf(uploaded)
+
+        self.assertEqual(result.page_count, 1)
+        self.assertEqual(len(result.questions), 1)
+        self.assertIn('determinan matriks identitas', result.questions[0]['prompt'])
+        self.assertNotIn('Hal. 1 dari 1', result.questions[0]['prompt'])

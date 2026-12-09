@@ -1,0 +1,12 @@
+.venv/
+venv/
+.git/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache/
+.env
+media/
+protected_media/
+node_modules/
+.DS_Store

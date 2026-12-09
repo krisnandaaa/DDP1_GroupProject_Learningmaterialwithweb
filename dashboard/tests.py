@@ -68,3 +68,15 @@ class DashboardAndCoursesTests(TestCase):
             self.client.post(reverse('courses:user_course_delete', args=[uc.pk])).status_code, 404
         )
         self.assertTrue(UserCourse.objects.filter(pk=uc.pk).exists())
+
+    def test_database_url_parser_supports_postgresql(self):
+        from config.settings import _database_from_url
+
+        cfg = _database_from_url('postgres://studyeasy:s3cr3t@db.example.com:5432/studyeasy_db?sslmode=require')
+        self.assertEqual(cfg['ENGINE'], 'django.db.backends.postgresql')
+        self.assertEqual(cfg['NAME'], 'studyeasy_db')
+        self.assertEqual(cfg['USER'], 'studyeasy')
+        self.assertEqual(cfg['PASSWORD'], 's3cr3t')
+        self.assertEqual(cfg['HOST'], 'db.example.com')
+        self.assertEqual(cfg['PORT'], '5432')
+        self.assertEqual(cfg['OPTIONS'], {'sslmode': 'require'})

@@ -40,6 +40,7 @@ def practice_generator_view(request):
                     year=form.cleaned_data.get('year'),
                     topic=form.cleaned_data.get('topic'),
                     difficulty=form.cleaned_data.get('difficulty') or None,
+                    question_type=form.cleaned_data.get('question_type') or None,
                     title=form.cleaned_data.get('title', ''),
                 )
             except ValidationError as exc:

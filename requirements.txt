@@ -1,8 +1,6 @@
 Django>=5.2,<6.1
 psycopg[binary]>=3.2
-PyMuPDF>=1.25
+pypdf>=5.0
 Pillow>=11.0
 python-dotenv>=1.0
 whitenoise>=6.8
-pytest>=8.3
-pytest-django>=4.9

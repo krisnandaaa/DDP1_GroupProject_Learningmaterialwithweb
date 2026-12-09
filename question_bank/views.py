@@ -15,7 +15,7 @@ from .models import (
     QuestionOption,
     Topic,
 )
-from .services import validate_and_extract_pdf
+from .services import is_valid_question_text, validate_and_extract_pdf
 
 
 # ---------------------------------------------------------------------------
@@ -65,6 +65,7 @@ def course_question_bank(request, course_id: int):
                 filter=Q(questions__is_published=True),
             )
         )
+        .filter(published_question_count__gt=0)
         .order_by('-year', 'exam_type')
     )
     topics = Topic.objects.filter(course=course).order_by('name')
@@ -88,6 +89,7 @@ def course_question_bank(request, course_id: int):
     semester = request.GET.get('semester', '').strip()
     topic_id = request.GET.get('topic', '').strip()
     difficulty = request.GET.get('difficulty', '').strip()
+    question_type = request.GET.get('question_type', '').strip()
     collection_id = request.GET.get('collection', '').strip()
     search_query = request.GET.get('q', '').strip()
 
@@ -101,6 +103,8 @@ def course_question_bank(request, course_id: int):
         questions = questions.filter(topic_id=int(topic_id))
     if difficulty:
         questions = questions.filter(difficulty=difficulty)
+    if question_type:
+        questions = questions.filter(question_type=question_type)
     if collection_id.isdigit():
         questions = questions.filter(collection_id=int(collection_id))
     if search_query:
@@ -110,21 +114,32 @@ def course_question_bank(request, course_id: int):
             | Q(collection__title__icontains=search_query)
         )
 
+    clean_questions = [
+        q for q in questions
+        if is_valid_question_text(
+            q.prompt_text,
+            collection_title=q.collection.title,
+            options=list(q.options.all()),
+        )
+    ]
+
     ctx = {
         'course': course,
         'collections': collections,
         'topics': topics,
         'years': years,
-        'questions': questions,
+        'questions': clean_questions,
         'exam_type_choices': ExamCollection.EXAM_TYPE_CHOICES,
         'semester_choices': ExamCollection.SEMESTER_CHOICES,
         'difficulty_choices': Question.DIFFICULTY_CHOICES,
+        'question_type_choices': Question.QUESTION_TYPE_CHOICES,
         'filters': {
             'exam_type': exam_type,
             'year': year,
             'semester': semester,
             'topic': topic_id,
             'difficulty': difficulty,
+            'question_type': question_type,
             'collection': collection_id,
             'q': search_query,
         },

@@ -3,7 +3,10 @@ Django settings for studieasy.
 """
 
 import os
+import shutil
+import sys
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -18,12 +21,15 @@ def env_bool(name: str, default: bool = False) -> bool:
     return val.strip().lower() in ('1', 'true', 'yes', 'on')
 
 
+IS_VERCEL = env_bool('VERCEL', default=False) or bool(os.getenv('VERCEL_ENV'))
 DEBUG = env_bool('DJANGO_DEBUG', default=False)
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = 'django-insecure-local-dev-only-change-in-production'
+    elif 'collectstatic' in sys.argv:
+        SECRET_KEY = 'django-insecure-build-only-collectstatic-placeholder'
     else:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY environment variable must be set when DEBUG is False.')
 
@@ -32,6 +38,27 @@ ALLOWED_HOSTS = [
     for host in os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
     if host.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+if IS_VERCEL:
+    for vercel_host in ('studyeasyddp1.vercel.app', '.vercel.app'):
+        if vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host)
+    for vercel_origin in ('https://studyeasyddp1.vercel.app', 'https://*.vercel.app'):
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
+    vercel_url = os.getenv('VERCEL_URL', '').strip()
+    if vercel_url:
+        if vercel_url not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_url)
+        vercel_origin = f'https://{vercel_url}'
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -82,9 +109,36 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').strip().lower()
+def _database_from_url(database_url: str) -> dict:
+    parsed = urlparse(database_url)
+    if parsed.scheme not in ('postgres', 'postgresql'):
+        raise ImproperlyConfigured(f'Unsupported database URL scheme: {parsed.scheme!r}.')
+    query = parse_qs(parsed.query)
+    config = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': unquote(parsed.path.lstrip('/')),
+        'USER': unquote(parsed.username or ''),
+        'PASSWORD': unquote(parsed.password or ''),
+        'HOST': parsed.hostname or '127.0.0.1',
+        'PORT': str(parsed.port or 5432),
+        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '0' if IS_VERCEL else '60')),
+    }
+    options = {}
+    if query.get('sslmode'):
+        options['sslmode'] = query['sslmode'][-1]
+    elif IS_VERCEL:
+        options['sslmode'] = 'require'
+    if options:
+        config['OPTIONS'] = options
+    return config
 
-if DB_ENGINE in ('postgres', 'postgresql', 'django.db.backends.postgresql'):
+
+DB_ENGINE = os.getenv('DB_ENGINE', '').strip().lower()
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip() or os.getenv('POSTGRES_URL', '').strip()
+
+if DATABASE_URL and DB_ENGINE != 'sqlite':
+    DATABASES = {'default': _database_from_url(DATABASE_URL)}
+elif DB_ENGINE in ('postgres', 'postgresql', 'django.db.backends.postgresql'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -93,14 +147,21 @@ if DB_ENGINE in ('postgres', 'postgresql', 'django.db.backends.postgresql'):
             'PASSWORD': os.getenv('DB_PASSWORD', ''),
             'HOST': os.getenv('DB_HOST', '127.0.0.1'),
             'PORT': os.getenv('DB_PORT', '5432'),
-            'CONN_MAX_AGE': 60,
+            'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '0' if IS_VERCEL else '60')),
         }
     }
 else:
+    sqlite_name = os.getenv('SQLITE_PATH', 'db.sqlite3')
+    sqlite_path = BASE_DIR / sqlite_name
+    if IS_VERCEL:
+        tmp_sqlite = Path('/tmp') / Path(sqlite_name).name
+        if sqlite_path.exists() and not tmp_sqlite.exists():
+            shutil.copy2(sqlite_path, tmp_sqlite)
+        sqlite_path = tmp_sqlite
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / os.getenv('SQLITE_PATH', 'db.sqlite3'),
+            'NAME': sqlite_path,
         }
     }
 
@@ -131,15 +192,16 @@ STORAGES = {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
     'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'
         if not DEBUG
         else 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
+WHITENOISE_USE_FINDERS = env_bool('WHITENOISE_USE_FINDERS', default=IS_VERCEL)
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-PROTECTED_MEDIA_ROOT = BASE_DIR / 'protected_media'
+MEDIA_ROOT = Path('/tmp/studyeasy_media') if IS_VERCEL else (BASE_DIR / 'media')
+PROTECTED_MEDIA_ROOT = Path('/tmp/studyeasy_protected_media') if IS_VERCEL else (BASE_DIR / 'protected_media')
 
 MAX_PDF_UPLOAD_MB = int(os.getenv('MAX_PDF_UPLOAD_MB', '15'))
 MAX_PDF_UPLOAD_BYTES = MAX_PDF_UPLOAD_MB * 1024 * 1024

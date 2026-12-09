@@ -24,6 +24,7 @@ def get_eligible_questions_queryset(
     year: Optional[int] = None,
     topic: Optional[Topic] = None,
     difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
 ):
     qs = Question.objects.filter(
         is_published=True,
@@ -39,6 +40,8 @@ def get_eligible_questions_queryset(
         qs = qs.filter(topic=topic)
     if difficulty:
         qs = qs.filter(difficulty=difficulty)
+    if question_type:
+        qs = qs.filter(question_type=question_type)
     return qs
 
 
@@ -49,6 +52,7 @@ def count_eligible_questions(
     year: Optional[int] = None,
     topic: Optional[Topic] = None,
     difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
 ) -> int:
     qs = get_eligible_questions_queryset(
         course=course,
@@ -56,11 +60,16 @@ def count_eligible_questions(
         year=year,
         topic=topic,
         difficulty=difficulty,
-    )
+        question_type=question_type,
+    ).select_related('collection').prefetch_related('options')
     return sum(
         1
-        for prompt_text, col_title in qs.values_list('prompt_text', 'collection__title').distinct()
-        if is_valid_question_text(prompt_text, collection_title=col_title)
+        for q in qs
+        if is_valid_question_text(
+            q.prompt_text,
+            collection_title=q.collection.title,
+            options=list(q.options.all()),
+        )
     )
 
 
@@ -74,6 +83,7 @@ def generate_random_practice_set(
     year: Optional[int] = None,
     topic: Optional[Topic] = None,
     difficulty: Optional[str] = None,
+    question_type: Optional[str] = None,
     title: str = '',
 ) -> PracticeGenerationResult:
     """
@@ -89,13 +99,17 @@ def generate_random_practice_set(
         year=year,
         topic=topic,
         difficulty=difficulty,
-    )
+        question_type=question_type,
+    ).select_related('collection').prefetch_related('options')
 
-    candidate_rows = qs.values_list('pk', 'prompt_text', 'collection__title').distinct()
     eligible_ids = [
-        pk
-        for pk, prompt_text, col_title in candidate_rows
-        if is_valid_question_text(prompt_text, collection_title=col_title)
+        q.pk
+        for q in qs
+        if is_valid_question_text(
+            q.prompt_text,
+            collection_title=q.collection.title,
+            options=list(q.options.all()),
+        )
     ]
     available_count = len(eligible_ids)
 

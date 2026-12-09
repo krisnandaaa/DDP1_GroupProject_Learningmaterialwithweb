@@ -38,6 +38,11 @@ class PracticeGeneratorForm(forms.Form):
         choices=[('', 'Any difficulty')] + list(Question.DIFFICULTY_CHOICES),
         widget=forms.Select(attrs={'class': INPUT_CSS}),
     )
+    question_type = forms.ChoiceField(
+        required=False,
+        choices=[('', 'Any question type')] + list(Question.QUESTION_TYPE_CHOICES),
+        widget=forms.Select(attrs={'class': INPUT_CSS}),
+    )
     question_count = forms.IntegerField(
         min_value=1,
         max_value=100,
