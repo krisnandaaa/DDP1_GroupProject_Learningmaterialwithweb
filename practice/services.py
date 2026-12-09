@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from courses.models import Course
 from question_bank.models import Question, Topic
+from question_bank.services import clean_question_text, is_valid_question_text
 from .models import PracticeSet, PracticeSetItem
 
 
@@ -41,6 +42,28 @@ def get_eligible_questions_queryset(
     return qs
 
 
+def count_eligible_questions(
+    *,
+    course: Course,
+    exam_types: Optional[list[str]] = None,
+    year: Optional[int] = None,
+    topic: Optional[Topic] = None,
+    difficulty: Optional[str] = None,
+) -> int:
+    qs = get_eligible_questions_queryset(
+        course=course,
+        exam_types=exam_types,
+        year=year,
+        topic=topic,
+        difficulty=difficulty,
+    )
+    return sum(
+        1
+        for prompt_text, col_title in qs.values_list('prompt_text', 'collection__title').distinct()
+        if is_valid_question_text(prompt_text, collection_title=col_title)
+    )
+
+
 @transaction.atomic
 def generate_random_practice_set(
     *,
@@ -68,7 +91,12 @@ def generate_random_practice_set(
         difficulty=difficulty,
     )
 
-    eligible_ids = list(qs.values_list('pk', flat=True).distinct())
+    candidate_rows = qs.values_list('pk', 'prompt_text', 'collection__title').distinct()
+    eligible_ids = [
+        pk
+        for pk, prompt_text, col_title in candidate_rows
+        if is_valid_question_text(prompt_text, collection_title=col_title)
+    ]
     available_count = len(eligible_ids)
 
     if available_count == 0:
@@ -130,7 +158,7 @@ def generate_random_practice_set(
                 topic_snapshot=q.topic.name if q.topic else '',
                 difficulty_snapshot=q.get_difficulty_display(),
                 question_type_snapshot=q.get_question_type_display(),
-                prompt_snapshot=q.prompt_text,
+                prompt_snapshot=clean_question_text(q.prompt_text),
                 latex_snapshot=q.latex_expression,
                 options_snapshot=options_snap,
                 answer_key_snapshot='' if hide_ans else q.answer_key,

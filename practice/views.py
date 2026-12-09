@@ -8,7 +8,7 @@ from courses.models import Course
 from question_bank.models import Topic
 from .forms import PracticeGeneratorForm
 from .models import PracticeSet, PracticeSetItem
-from .services import generate_random_practice_set, get_eligible_questions_queryset
+from .services import count_eligible_questions, generate_random_practice_set
 
 
 def _get_actor_practice_set(request, set_id: int, queryset=None) -> PracticeSet:
@@ -76,7 +76,7 @@ def course_topics_options(request):
         course = Course.objects.filter(pk=int(course_id), is_active=True).first()
         if course:
             topics = list(Topic.objects.filter(course=course).order_by('name'))
-            available_count = get_eligible_questions_queryset(course=course).count()
+            available_count = count_eligible_questions(course=course)
 
     return render(
         request,

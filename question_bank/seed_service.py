@@ -4,6 +4,7 @@ from pathlib import Path
 from django.db import transaction
 from courses.models import Course
 from question_bank.models import ExamCollection, Question, QuestionOption, Topic
+from question_bank.services.question_quality import clean_question_text, is_non_question_text
 
 
 SEED_FILE = Path(__file__).resolve().parent / 'data' / 'pacil_question_bank.json'
@@ -94,8 +95,8 @@ def seed_pacil_question_bank(force: bool = False) -> dict[str, int]:
             topic = topic_cache[topic_key]
 
             for q_idx, q_data in enumerate(col_data.get('questions', []), start=1):
-                prompt = (q_data.get('prompt') or '').strip()
-                if not prompt:
+                prompt = clean_question_text(q_data.get('prompt') or '')
+                if is_non_question_text(prompt, collection_title=col.title):
                     continue
                 q_type = q_data.get('question_type', Question.TYPE_ESSAY)
                 if q_type not in dict(Question.QUESTION_TYPE_CHOICES):

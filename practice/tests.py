@@ -131,3 +131,49 @@ class PracticeGeneratorAndIsolationTests(TestCase):
         self.assertEqual(self.client.get(reverse('practice:detail', args=[ps.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse('practice:delete', args=[ps.pk])).status_code, 404)
         self.assertTrue(PracticeSet.objects.filter(pk=ps.pk).exists())
+
+    def test_random_practice_excludes_non_question_artifacts_and_renders_latex(self):
+        # Inject non-question artifacts into the published collection
+        Question.objects.create(
+            collection=self.col_pub,
+            question_number=99,
+            topic=self.topic_comb,
+            prompt_text='Nama:_____________ NPM: _____________ PERNYATAAN KESANGGUPAN MENTAATI TATA TERTIB UJIAN',
+            is_published=True,
+        )
+        Question.objects.create(
+            collection=self.col_pub,
+            question_number=100,
+            topic=self.topic_comb,
+            prompt_text='Ekivalensi Logika Proposisi . . . . . . . . . . 12',
+            is_published=True,
+        )
+        Question.objects.create(
+            collection=self.col_pub,
+            question_number=101,
+            topic=self.topic_comb,
+            prompt_text='Mahasiswa memahami konsep bilangan nyata dan sifat operasi aljabar.',
+            is_published=True,
+        )
+        # Add LaTeX expression to one valid question
+        self.questions[1].latex_expression = '\\binom{n}{k} = \\frac{n!}{k!(n-k)!}'
+        self.questions[1].save()
+
+        result = generate_random_practice_set(
+            user=self.student1,
+            course=self.course,
+            requested_count=10,
+            topic=self.topic_comb,
+        )
+        self.assertEqual(result.available_count, 5)
+        self.assertEqual(result.practice_set.actual_count, 5)
+        prompts = [item.prompt_snapshot for item in result.practice_set.items.all()]
+        self.assertFalse(any('PERNYATAAN KESANGGUPAN' in p for p in prompts))
+        self.assertFalse(any('. . . . . .' in p for p in prompts))
+        self.assertFalse(any('Mahasiswa memahami' in p for p in prompts))
+
+        self.client.force_login(self.student1)
+        resp = self.client.get(reverse('practice:detail', args=[result.practice_set.pk]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'data-latex-block')
+        self.assertContains(resp, 'math-render')

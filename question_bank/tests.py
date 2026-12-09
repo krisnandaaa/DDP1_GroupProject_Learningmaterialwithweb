@@ -144,3 +144,52 @@ class QuestionBankPermissionsAndPDFTests(TestCase):
         collection.refresh_from_db()
         self.assertTrue(collection.is_published)
         self.assertEqual(Question.objects.filter(collection=collection, is_published=True).count(), 2)
+
+    def test_pdf_extractor_requires_question_number_and_ignores_cover_or_toc(self):
+        from django.core.exceptions import ValidationError
+        from question_bank.services import split_text_into_candidate_questions, validate_and_extract_pdf
+
+        # Cover-only PDF with no question numbers must be rejected
+        cover_pdf = make_test_pdf(
+            [
+                'UNIVERSITAS INDONESIA',
+                'Nama: _______________ NPM: _____________',
+                'PERNYATAAN KESANGGUPAN MENTAATI TATA TERTIB UJIAN',
+                'Petunjuk Pengerjaan: Kerjakan dengan jujur.',
+            ]
+        )
+        uploaded_cover = SimpleUploadedFile('cover_only.pdf', cover_pdf, content_type='application/pdf')
+        with self.assertRaises(ValidationError):
+            validate_and_extract_pdf(uploaded_cover)
+
+        # Mixed text: cover + TOC + CPMK + real numbered questions -> keeps only real numbered questions
+        mixed_text = (
+            'Nama: ____________ NPM: ____________\n'
+            'PERNYATAAN KESANGGUPAN MENTAATI TATA TERTIB UJIAN\n'
+            '1. Ekivalensi . . . . . . . . . . 4\n'
+            '2. Mahasiswa dapat menghitung integral tak wajar\n'
+            '1. Hitunglah nilai limit dari fungsi f(x) = (x^2 - 1)/(x - 1) saat x -> 1.\n'
+            '2. Buktikan dengan induksi matematika bahwa jumlah n bilangan asli pertama adalah n(n+1)/2.\n'
+        )
+        items = split_text_into_candidate_questions(mixed_text)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]['number'], 1)
+        self.assertIn('Hitunglah nilai limit', items[0]['prompt'])
+        self.assertEqual(items[1]['number'], 2)
+        self.assertIn('Buktikan dengan induksi', items[1]['prompt'])
+
+    def test_question_detail_renders_katex_math_markup(self):
+        col = ExamCollection.objects.create(course=self.course, exam_type='UTS', year=2025, is_published=True)
+        q = Question.objects.create(
+            collection=col,
+            question_number=1,
+            prompt_text='Hitunglah nilai dari $\\frac{1}{2} + x^2$.',
+            latex_expression='\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}',
+            is_published=True,
+        )
+        resp = self.client.get(reverse('question_bank:question_detail', args=[q.pk]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'katex.min.js')
+        self.assertContains(resp, 'math-render.js')
+        self.assertContains(resp, 'math-render')
+        self.assertContains(resp, 'data-latex-block')

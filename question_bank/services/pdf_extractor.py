@@ -3,10 +3,20 @@ from pathlib import Path
 import re
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from .question_quality import clean_question_text, is_non_question_text
 
 
+# Strict question-number starter:
+# Matches "1. ...", "1) ...", "No. 1 ...", "Soal 1 ...", "Question 1 ...", "[1] ..."
+# Excludes decimals like "4.00" via (?!\d) and years/huge numbers by limiting to 1-2 digits (1..60).
 QUESTION_START_RE = re.compile(
-    r'^(?:(?:No\.?|Soal|Question)\s*)?(\d{1,2})\s*[.)]\s+(.+)$',
+    r'^(?:'
+    r'(?:No\.?|Nomor|Soal|Question)\s*(\d{1,2})\s*[.):]?\s*(.*)'
+    r'|'
+    r'\[(\d{1,2})\]\s*(.*)'
+    r'|'
+    r'(\d{1,2})\s*[.)](?!\d)\s*(.*)'
+    r')$',
     re.IGNORECASE,
 )
 MCQ_OPTION_RE = re.compile(r'^([A-Ea-e])[.)]\s+(.+)$')
@@ -39,7 +49,6 @@ def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
         max_mb = max_bytes // (1024 * 1024)
         raise ValidationError(f'PDF file exceeds maximum allowed size of {max_mb} MB.')
 
-    # Read bytes from file object and rewind cleanly
     uploaded_file.seek(0)
     raw_bytes = uploaded_file.read()
     uploaded_file.seek(0)
@@ -47,7 +56,6 @@ def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
     if len(raw_bytes) > max_bytes:
         raise ValidationError('Uploaded PDF exceeds the maximum allowed byte size.')
 
-    # Verify PDF magic bytes rather than trusting client-supplied Content-Type
     if not raw_bytes.lstrip().startswith(b'%PDF-'):
         raise ValidationError('File content does not match a valid PDF signature (%PDF-).')
 
@@ -83,6 +91,12 @@ def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
         )
 
     parsed_questions = split_text_into_candidate_questions(full_text)
+    if not parsed_questions:
+        raise ValidationError(
+            'No numbered questions were detected in this PDF. Each question must start with a '
+            'question number (e.g. "1.", "No. 1", or "Soal 1"); cover pages and instructions are ignored.'
+        )
+
     return ExtractedPDFResult(
         raw_text=full_text,
         page_count=page_count,
@@ -91,9 +105,27 @@ def validate_and_extract_pdf(uploaded_file) -> ExtractedPDFResult:
     )
 
 
+def _match_question_start(line: str) -> tuple[int, str] | None:
+    match = QUESTION_START_RE.match(line)
+    if not match:
+        return None
+    if match.group(1) is not None:
+        num, body = int(match.group(1)), match.group(2)
+    elif match.group(3) is not None:
+        num, body = int(match.group(3)), match.group(4)
+    else:
+        num, body = int(match.group(5)), match.group(6)
+
+    if num < 1 or num > 60:
+        return None
+    return num, (body or '').strip()
+
+
 def split_text_into_candidate_questions(raw_text: str) -> list[dict]:
     """
     Parse numbered exam text into editable draft question dicts.
+    Strictly requires each question block to begin with an explicit question number;
+    unnumbered cover pages, exam instructions, and non-question fragments are discarded.
     """
     lines = [line.rstrip() for line in raw_text.splitlines()]
     items: list[dict] = []
@@ -106,13 +138,11 @@ def split_text_into_candidate_questions(raw_text: str) -> list[dict]:
                 current['prompt'] += '\n'
             continue
 
-        q_match = QUESTION_START_RE.match(stripped)
-        if q_match:
+        q_start = _match_question_start(stripped)
+        if q_start is not None:
             if current is not None:
-                _finalize_candidate(current)
-                items.append(current)
-            q_num = int(q_match.group(1))
-            q_body = q_match.group(2).strip()
+                _finalize_and_append(current, items)
+            q_num, q_body = q_start
             current = {
                 'number': q_num,
                 'prompt': q_body,
@@ -124,43 +154,33 @@ def split_text_into_candidate_questions(raw_text: str) -> list[dict]:
             }
             continue
 
+        # Anything before the first numbered question is cover/header/instruction -> ignore.
         if current is not None:
             opt_match = MCQ_OPTION_RE.match(stripped)
             if opt_match:
                 current['options'].append(
-                    {'label': opt_match.group(1).upper(), 'text': opt_match.group(2).strip()}
+                    {'label': opt_match.group(1).upper(), 'text': clean_question_text(opt_match.group(2))}
                 )
             else:
                 if current['options']:
-                    # Continuation of the last option
-                    current['options'][-1]['text'] += ' ' + stripped
+                    current['options'][-1]['text'] = clean_question_text(
+                        current['options'][-1]['text'] + ' ' + stripped
+                    )
                 else:
                     if current['prompt'] and not current['prompt'].endswith('\n'):
                         current['prompt'] += '\n'
                     current['prompt'] += stripped
 
     if current is not None:
-        _finalize_candidate(current)
-        items.append(current)
-
-    # Fallback: if no numbered pattern matched, put entire text as 1 editable draft item
-    if not items and raw_text.strip():
-        items.append(
-            {
-                'number': 1,
-                'prompt': raw_text.strip(),
-                'options': [],
-                'question_type': 'ESSAY',
-                'difficulty': 'MEDIUM',
-                'answer_key': '',
-                'latex_expression': '',
-            }
-        )
+        _finalize_and_append(current, items)
 
     return items
 
 
-def _finalize_candidate(item: dict) -> None:
-    item['prompt'] = item['prompt'].strip()
+def _finalize_and_append(item: dict, items: list[dict]) -> None:
+    item['prompt'] = clean_question_text(item['prompt'])
+    if is_non_question_text(item['prompt']):
+        return
     if len(item['options']) >= 2:
         item['question_type'] = 'MCQ'
+    items.append(item)

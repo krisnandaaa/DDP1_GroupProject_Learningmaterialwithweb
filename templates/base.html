@@ -10,9 +10,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/studieasy.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/katex/katex.min.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'vendor/chart.umd.js' %}" defer></script>
+  <script src="{% static 'vendor/katex/katex.min.js' %}" defer></script>
+  <script src="{% static 'vendor/katex/contrib/auto-render.min.js' %}" defer></script>
+  <script src="{% static 'js/math-render.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="h-full font-sans antialiased"
