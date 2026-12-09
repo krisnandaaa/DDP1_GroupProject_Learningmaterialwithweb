@@ -22,12 +22,16 @@ def _ensure_vercel_ephemeral_sqlite() -> None:
     db_cfg = settings.DATABASES.get('default', {})
     if db_cfg.get('ENGINE') != 'django.db.backends.sqlite3':
         return
+    import django
+
+    django.setup()
     db_path = Path(db_cfg.get('NAME', ''))
     if not db_path.exists():
-        import django
-
-        django.setup()
         call_command('migrate', interactive=False, verbosity=0)
+
+    from accounts.bootstrap import ensure_admin_from_env
+
+    ensure_admin_from_env()
 
 
 _ensure_vercel_ephemeral_sqlite()

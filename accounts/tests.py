@@ -81,3 +81,28 @@ class AuthenticationAndRoleTests(TestCase):
         self.assertFalse(user.is_superuser)
         self.assertFalse(user.is_administrator)
         self.assertTrue(hasattr(user, 'profile'))
+
+    def test_ensure_admin_from_env_creates_and_skips_when_unset(self):
+        import os
+        from unittest.mock import patch
+        from accounts.bootstrap import ensure_admin_from_env
+
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(ensure_admin_from_env())
+
+        with patch.dict(
+            os.environ,
+            {
+                'DJANGO_ADMIN_USERNAME': 'vercel_admin',
+                'DJANGO_ADMIN_EMAIL': 'admin@studyeasy.id',
+                'DJANGO_ADMIN_PASSWORD': 'StrongPassword123!',
+            },
+            clear=False,
+        ):
+            self.assertTrue(ensure_admin_from_env())
+            admin_user = User.objects.get(username='vercel_admin')
+            self.assertEqual(admin_user.role, User.ROLE_ADMIN)
+            self.assertTrue(admin_user.is_staff)
+            self.assertTrue(admin_user.is_superuser)
+            self.assertTrue(admin_user.is_administrator)
+            self.assertTrue(admin_user.check_password('StrongPassword123!'))
