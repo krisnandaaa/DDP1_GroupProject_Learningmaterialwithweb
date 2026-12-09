@@ -318,7 +318,11 @@ def format_math_expressions(text: str) -> str:
         protected.append(m.group(0))
         return f'@@MATH_{len(protected) - 1}@@'
 
-    out = re.sub(r'\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)', _stash_match, out)
+    out = re.sub(
+        r'```[\s\S]+?```|`[^`\n]+`|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$(?!\$)[^\n$]+?(?<!\$)\$(?!\$)',
+        _stash_match,
+        out,
+    )
 
     # 0. Reconstruct flattened square 2x2 (4 nums) or 3x3 (9 nums) matrices:
     def _format_square_matrix(m):
@@ -353,7 +357,7 @@ def format_math_expressions(text: str) -> str:
         out,
     )
     out = re.sub(
-        r'\b([A-Za-z])T\b(?=\s|[.,;)=])',
+        r'\b(?!IT\b)([A-Za-z])T\b(?=\s|[.,;)=])',
         lambda m: _stash_inline(protected, f'\\({m.group(1)}^{{T}}\\)'),
         out,
     )
