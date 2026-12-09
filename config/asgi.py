@@ -13,9 +13,9 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
 _django_asgi = get_asgi_application()
 
-from config.wsgi import _ensure_vercel_ephemeral_sqlite  # noqa: E402
+from config.vercel_bootstrap import ensure_vercel_runtime_state  # noqa: E402
 
-_ensure_vercel_ephemeral_sqlite()
+ensure_vercel_runtime_state()
 
 
 class _VercelASGIPathRestoreMiddleware:

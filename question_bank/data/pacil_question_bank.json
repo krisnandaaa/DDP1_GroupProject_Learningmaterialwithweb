@@ -463,7 +463,6 @@
         {
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
-<<<<<<< HEAD
           "answer_key": ""
         },
         {
@@ -481,15 +480,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "topic": "Cosine Similarity",
-          "prompt": "Diketahui dua vektor dokumen $\\mathbf{d}_1 = (3, 4)$ dan vektor query $\\mathbf{q} = (4, 3)$. Hitung nilai *Cosine Similarity* antara $\\mathbf{d}_1$ dan $\\mathbf{q}$, lalu jelaskan mengapa cosine similarity lebih disukai daripada jarak Euclidean pada pencarian teks.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "$\\cos(\\theta) = \\frac{3(4) + 4(3)}{\\sqrt{3^2+4^2}\\sqrt{4^2+3^2}} = \\frac{24}{25} = 0.96$.",
-          "explanation": "Cosine similarity menormalisasi panjang vektor sehingga dokumen panjang dan pendek dengan proporsi topik sama tetap memiliki kemiripan tinggi.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -534,7 +524,6 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "Isi jawaban numerik dengan presisi 3 tempat desimal, contoh: 0.123 Sebuah multilayer perceptron (MLP) berisi 10 layer yang tediri dari fully connected layer pada layer , serta normalization pada layer 5. MLP tersebut dilatih dengan data yang dimasukkan secara batch yang berukuran 4.\n\nAndaikan pemrosesan pada layer 4 menghasilkan suatu batch yang berisi vektor-vektor berikut:\n\nAsumsikan bahwa pada layer 5, tidak ada learnable parameter dan konstanta tambahan.\n\nJika normalization pada layer 5 adalah batch normalization, maka vektor rerata yang diperoleh adalah dengan\n\n1.000\n\n1.500\n\n-1.250\n\n1.500 Lalu vektor simpang baku yang diperoleh adalah , dihitung dengan formula simpang baku sampel (bukan simpang baku populasi), dengan\n\n1.414\n\n1.732\n\n1.708\n\n3.109 Dengan vektor rerata dan simpang baku di atas, maka vektor data setelah dinormalisasi akan berubah menjadi vektor dengan\n\n0.707\n\n-0.289\n\n-1.025\n\n0.804",
           "options": [],
@@ -557,44 +546,11 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "RNN, LSTM & GRU",
-          "prompt": "Manfaat utama mekanisme *gating* dan *cell state* pada LSTM / GRU dibandingkan Vanilla RNN adalah...",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Mengurangi masalah vanishing gradient sehingga mampu menangkap dependensi jangka panjang antar token",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Menghapus seluruh parameter bobot matriks",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Mengubah masalah klasifikasi menjadi clustering tanpa label",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Menghilangkan kebutuhan fungsi aktivasi non-linear",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Mekanisme forget/input/output gate menjaga aliran gradien saat backpropagation through time (BPTT).",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
     {
       "course_code": "CSCE604237",
-<<<<<<< HEAD
       "exam_type": "UTS",
       "year": 2022,
       "semester": "EVEN",
@@ -677,8 +633,6 @@
     },
     {
       "course_code": "CSGE601010",
-=======
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
       "exam_type": "UAS",
       "year": 2025,
       "semester": "ODD",
@@ -686,14 +640,10 @@
       "source_url": "https://drive.google.com/file/d/1MRxtZnMp37eeWl2N5pXWAFt1ScHgA8gm/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "(20 points) Didefinisikan \\(f(x) = 13 (x^{2} + 2x + 5)(x -2)\\) Misalkan R adalah daerah yang berada di antara kurva f, \\(x = 0, x = 1,\\) dan sumbu x.\n\nTentukanlah luas daerah R.",
           "options": [],
           "question_type": "ESSAY",
-=======
-          "question_type": "SHORT_ANSWER",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "difficulty": "MEDIUM",
           "topic": "CNN & Konvolusi",
           "prompt": "Sebuah citra input berukuran $8 \\times 8$ diproses lapisan konvolusi 2D dengan kernel $3 \\times 3$, stride $1$, dan zero-padding $p = 1$. Berapakah ukuran spasial (lebar) output feature map-nya?",
@@ -704,7 +654,6 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "(20 points) Didefinisikan \\(f(x) = xex\\) Misalkan R adalah daerah yang berada di antara kurva f, \\(x = 0, x = 1,\\) dan sumbu x.\n\nTentukanlah volume benda yang dibentuk dari pemutaran daerah R mengelilingi garis \\(y = -2\\).",
           "options": [],
@@ -777,17 +726,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "ESSAY",
-          "difficulty": "MEDIUM",
-          "topic": "Regularisasi & Optimasi DL",
-          "prompt": "Jelaskan peran teknik *Dropout* dan *Batch Normalization* dalam melatih jaringan saraf tiruan yang dalam (deep neural network), serta perbedaan perilaku keduanya pada fase training vs inference.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Dropout mencegah overfitting dengan menonaktifkan neuron secara acak saat training; BatchNorm menstabilkan distribusi aktivasi per mini-batch.",
-          "explanation": "Saat inference, Dropout dinonaktifkan (menggunakan seluruh neuron dengan skala tersesuaikan), sedangkan BatchNorm menggunakan running mean dan running variance yang dikumpulkan selama training.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -800,7 +738,6 @@
       "source_url": "https://drive.google.com/file/d/1naNLtr7X3zQqEB7T0dgCwbUE8QCWclEJ/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "(15 Poin; SubCPMK 1,2) Diketahui fungsi f : R →R sebagai berikut:\n\n\\(f(x) = 4 -|2x|\\) Tentukan:\n\n(a) Himpunan penyelesaian dari f(x) > 1 (b) Apakah f merupakan fungsi ganjil, atau genap, atau bukan keduanya? Jelaskan!\n\n(c) Apakah f merupakan fungsi bijektif? Jelaskan!",
           "options": [],
@@ -1118,13 +1055,6 @@
         {
           "number": 1,
           "prompt": "Diberikan \\(f(x) = (x^{2}-1)⋅e^{-x^{2}} x-1\\) Tentukan:",
-=======
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Limit Trigonometri",
-          "prompt": "Hitung nilai limit trigonometri berikut tanpa menggunakan aturan L'Hôpital:\n\n$$\\lim_{x \\to 0} \\frac{\\cos(4x) - \\cos(2x)}{3x^2}$$",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -1143,12 +1073,7 @@
             },
             {
               "label": "D",
-<<<<<<< HEAD
               "text": "[12 poin] di mana fungsi f naik, turun, mencapai titik maksimum, dan titik minimum. UTS Kalkulus 1 Gasal 23/24 FASILKOM UI Halaman 3 dari 10 (Lanjutan lembar jawaban Nomor 1) UTS Kalkulus 1 Gasal 23/24 FASILKOM UI"
-=======
-              "text": "$2$",
-              "is_correct": false
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
             }
           ],
           "answer_key": "A",
@@ -1156,16 +1081,8 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "Didefinisikan \\(f(x) = { \\ln(-kx2 + x+ k^{2})\\) jika \\(x \\ge 0\\) 1 sin(x) −1 x jika \\(x < 0\\) Tentukan :",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Antiturunan",
-          "prompt": "Diketahui fungsi $f'(x) = 5e^x - 5\\cos(x) + 4x^3$ dengan kondisi awal $f(0) = 10$. Manakah rumus fungsi $f(x)$ yang tepat?",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -1227,7 +1144,6 @@
         {
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
-<<<<<<< HEAD
           "answer_key": ""
         },
         {
@@ -1245,90 +1161,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "topic": "Kurva Parametrik",
-          "prompt": "Diberikan kurva parametrik $x = 3t^2 + 4$ dan $y = 3t^2 - 4$ pada interval $1 \\le t \\le 4$. Berapakah rumus $\\sqrt{(dx/dt)^2 + (dy/dt)^2}$ untuk menghitung panjang kurvanya?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$6\\sqrt{2}\\,t$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$6t$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$3\\sqrt{2}\\,t$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$12t$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Diperoleh $\\frac{dx}{dt} = 6t$ dan $\\frac{dy}{dt} = 6t$, sehingga $\\sqrt{(6t)^2 + (6t)^2} = \\sqrt{72t^2} = 6\\sqrt{2}\\,t$ untuk $t > 0$.",
-          "number": 1
-        },
-        {
-          "question_type": "ESSAY",
-          "difficulty": "HARD",
-          "topic": "Aplikasi Integral",
-          "prompt": "Didefinisikan fungsi $f(x) = x e^x$. Misalkan $R$ adalah daerah yang dibatasi oleh kurva $y = f(x)$, garis $x = 0$, $x = 1$, dan sumbu-$x$.\n\nTuliskan integral untuk menentukan volume benda putar yang terbentuk jika daerah $R$ diputar mengelilingi garis $y = -2$, lalu jelaskan metode yang digunakan.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "$V = \\pi \\int_0^1 \\left((x e^x + 2)^2 - 2^2\\right)\\,dx = \\pi \\int_0^1 \\left(x^2 e^{2x} + 4x e^x\\right)\\,dx$",
-          "explanation": "Menggunakan metode cincin (washer) terhadap sumbu horizontal $y = -2$: jari-jari luar $R(x) = x e^x - (-2) = x e^x + 2$ dan jari-jari dalam $r(x) = 0 - (-2) = 2$. Integralkan suku $x^2 e^{2x}$ dan $4x e^x$ dengan integrasi parsial.",
-          "number": 2
-        },
-        {
-          "question_type": "ESSAY",
-          "difficulty": "HARD",
-          "topic": "Substitusi Trigonometri",
-          "prompt": "Dengan menggunakan teknik substitusi trigonometri, tentukan nilai integral tentu berikut:\n\n$$\\int_0^{3/2} \\frac{1}{(9 - x^2)^{3/2}}\\,dx$$",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "$\\frac{\\sqrt{3}}{27}$",
-          "explanation": "Substitusi $x = 3\\sin\\theta$, $dx = 3\\cos\\theta\\,d\\theta$. Batas: $x=0 \\implies \\theta=0$, $x=3/2 \\implies \\theta=\\pi/6$. Integral menjadi $\\int_0^{\\pi/6} \\frac{3\\cos\\theta}{27\\cos^3\\theta}\\,d\\theta = \\frac{1}{9}\\int_0^{\\pi/6} \\sec^2\\theta\\,d\\theta = \\frac{1}{9}[\\tan\\theta]_0^{\\pi/6} = \\frac{1}{9}\\cdot\\frac{1}{\\sqrt{3}} = \\frac{\\sqrt{3}}{27}$.",
-          "number": 3
-        },
-        {
-          "question_type": "MCQ",
-          "difficulty": "HARD",
-          "topic": "Panjang Kurva Parametrik",
-          "prompt": "Diberikan kurva astroida $x = 8\\cos^3 t$ dan $y = 8\\sin^3 t$ untuk $0 \\le t \\le \\frac{\\pi}{2}$. Berapakah panjang kurva tersebut pada kuadran pertama?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$12$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$8$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$16$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$24$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "$\\frac{dx}{dt} = -24\\cos^2 t\\sin t$, $\\frac{dy}{dt} = 24\\sin^2 t\\cos t$. Maka $ds = 24\\sin t\\cos t\\,dt = 12\\sin(2t)\\,dt$. Panjang $L = \\int_0^{\\pi/2} 12\\sin(2t)\\,dt = [-6\\cos(2t)]_0^{\\pi/2} = 6 - (-6) = 12$.",
-          "number": 4
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -1337,7 +1169,6 @@
       "exam_type": "UTS",
       "year": 2025,
       "semester": "ODD",
-<<<<<<< HEAD
       "title": "16772917244841_Soal Kuis 2 2022-03-10 (Turunan)",
       "source_url": "https://drive.google.com/file/d/1SfP0_BhB7pPIl_9FiRzAe1BrLBdehaD8/view",
       "questions": [
@@ -1505,45 +1336,6 @@
           "prompt": "Diberikan kurva polar \\(r = 6 \\sin(2\\theta )\\). (a) Periksa kesimetrian kurva berikut.\n\n(b) Sketsakan kurva tersebut.",
           "options": [],
           "question_type": "ESSAY",
-=======
-      "title": "Latihan Terkurasi UTS Kalkulus 2 (2025)",
-      "source_url": "https://drive.google.com/file/d/1IVrrcOTu5XA9kyC5W4ZAdS99iwIXulQX/view",
-      "questions": [
-        {
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Deret Tak Hingga",
-          "prompt": "Uji kekonvergenan deret tak hingga berikut:\n$$\\sum_{n=1}^{\\infty} \\frac{1}{n^2 + 1}$$",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Konvergen berdasarkan Uji Banding dengan $\\sum \\frac{1}{n^2}$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Divergen karena suku ke-$n$ positif",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Divergen berdasarkan Uji Deret Harmonik",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Tidak dapat ditentukan dengan uji banding",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Karena $0 < \\frac{1}{n^2+1} < \\frac{1}{n^2}$ dan deret-$p$ dengan $p=2>1$ konvergen, maka deret tersebut konvergen.",
-          "number": 1
-        },
-        {
-          "question_type": "SHORT_ANSWER",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "difficulty": "MEDIUM",
           "topic": "Deret Pangkat",
           "prompt": "Tentukan jari-jari kekonvergenan $R$ dari deret pangkat $\\sum_{n=0}^{\\infty} \\frac{x^n}{2^n}$.",
@@ -1554,56 +1346,10 @@
           "number": 2
         },
         {
-<<<<<<< HEAD
           "number": 3,
           "prompt": "Sketsakan daerah yang berada di luar lingkaran \\(r = 2\\) dan di dalam lemniskat \\(r^{2} = 8 \\cos(2\\theta ),\\) dan carilah luasnya.",
           "options": [],
           "question_type": "ESSAY",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Turunan Parsial",
-          "prompt": "Hitung turunan parsial pertama $\\frac{\\partial f}{\\partial x}$ untuk fungsi $f(x, y) = x^3 y^2 + \\sin(xy)$.",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$3x^2 y^2 + y\\cos(xy)$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$3x^2 y^2 + x\\cos(xy)$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$2x^3 y + y\\cos(xy)$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$3x^2 y^2 + \\cos(xy)$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Anggap $y$ konstan saat menurunkan terhadap $x$: $\\frac{\\partial}{\\partial x}(x^3 y^2) = 3x^2 y^2$ dan $\\frac{\\partial}{\\partial x}(\\sin(xy)) = y\\cos(xy)$.",
-          "number": 3
-        }
-      ]
-    },
-    {
-      "course_code": "CSGE601011",
-      "exam_type": "UAS",
-      "year": 2025,
-      "semester": "ODD",
-      "title": "Latihan Terkurasi UAS Kalkulus 2 (2025)",
-      "source_url": "https://drive.google.com/file/d/1IVrrcOTu5XA9kyC5W4ZAdS99iwIXulQX/view",
-      "questions": [
-        {
-          "question_type": "SHORT_ANSWER",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "difficulty": "MEDIUM",
           "topic": "Integral Lipat Dua",
           "prompt": "Hitung nilai integral lipat dua berikut:\n$$\\int_0^2 \\int_0^1 (2x + 3y)\\,dy\\,dx$$",
@@ -1614,12 +1360,9 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 4,
           "prompt": "Diberikan fungsi peubah banyak sebagai berikut. \\(f(x, y) = y^{2} -4 xy -2x\\) (a) Tentukan \\(\\lim_{(x,y) \\to (2,2)}\\) f(x, y) bila ada.\n\n(b) Jelaskan apakah f kontinu di (2, 2) atau tidak.",
           "options": [],
-=======
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "topic": "Deret Taylor & Maclaurin",
@@ -1631,7 +1374,6 @@
           "number": 2
         },
         {
-<<<<<<< HEAD
           "number": 5,
           "prompt": "Diberikan fungsi peubah banyak \\(f(x, y) = x \\sin(x + y), tentukan:\\)\n\n(a) persamaan bidang singgung fungsi tersebut pada titik (−1, 1);\n\n(b) turunan berarah f pada titik (−1, 1) yang searah dengan vektor v = (3, −2).",
           "options": [],
@@ -1670,38 +1412,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Gradien & Turunan Berarah",
-          "prompt": "Manakah vektor gradien $\\nabla f(1, 2)$ dari fungsi $f(x, y) = x^2 y - y^2$?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$\\langle 4, -3 \\rangle$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$\\langle 2, -3 \\rangle$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$\\langle 4, 3 \\rangle$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$\\langle 2, 1 \\rangle$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "$f_x = 2xy \\implies f_x(1,2) = 4$; $f_y = x^2 - 2y \\implies f_y(1,2) = 1 - 4 = -3$. Jadi $\\nabla f(1,2) = \\langle 4, -3 \\rangle$.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -1714,7 +1424,6 @@
       "source_url": "https://drive.google.com/file/d/15PyjV2HKC4zB2lz_6BAtDPGMkElh_cVy/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "[10 poin] Tuliskan dua buah implikasi dari pernyataan tersebut yang perlu dibuktikan kebenarannya.\n\nMembuktikan pernyataan n2+ 6n+ 7 habis dibagi 2 ekivalen dengan pernyataan n adalah bilangan ganjil sama dengan membuktikan pernyataan bikondisional:\n\nn2+ 6n+ 7 habis dibagi 2 jika dan hanya jika n adalah bilangan ganjil Artinya, dua implikasi yang perlu dibuktikan adalah:",
           "options": [],
@@ -1929,81 +1638,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Logika Proposisi",
-          "prompt": "Manakah bentuk ekuivalen logika dari implikasi $p \\to q$?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$\\neg p \\lor q$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$p \\land \\neg q$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$\\neg q \\lor p$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$\\neg p \\land q$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Berdasarkan hukum implikasi, $p \\to q \\equiv \\neg p \\lor q$ (bernilai salah hanya jika $p$ benar dan $q$ salah).",
-          "number": 1
-        },
-        {
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Kombinatorika",
-          "prompt": "Berapa banyak cara menyusun 5 mahasiswa (3 putra dan 2 putri) dalam satu baris jika kedua mahasiswa putri harus selalu duduk berdampingan?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$48$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$24$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$120$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$60$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Anggap 2 putri sebagai 1 blok, sehingga ada 4 objek yang dapat disusun dalam $4! = 24$ cara. Di dalam blok, 2 putri dapat bertukar posisi dalam $2! = 2$ cara. Total: $24 \\times 2 = 48$.",
-          "number": 2
-        },
-        {
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Himpunan",
-          "prompt": "Jika $|A| = 12$, $|B| = 15$, dan $|A \\cap B| = 5$, berapakah nilai $|A \\cup B|$?",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "22",
-          "explanation": "Dengan Prinsip Inklusi-Eksklusi: $|A \\cup B| = |A| + |B| - |A \\cap B| = 12 + 15 - 5 = 22$.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -2027,7 +1661,6 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "A male student should sit next to female students and vice versa (in other words, male and female students sit alternately.",
           "options": [],
@@ -2118,49 +1751,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "ESSAY",
-          "difficulty": "MEDIUM",
-          "topic": "Induksi Matematika",
-          "prompt": "Buktikan menggunakan induksi matematika bahwa untuk setiap bilangan bulat $n \\ge 1$ berlaku:\n\n$$\\sum_{i=1}^{n} (2i - 1) = n^2$$",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Terbukti untuk semua $n \\ge 1$ melalui basis $n=1$ dan langkah induksi $k^2 + (2(k+1)-1) = (k+1)^2$.",
-          "explanation": "1. Basis ($n=1$): ruas kiri $2(1)-1 = 1$, ruas kanan $1^2 = 1$ (benar).\n2. Hipotesis induksi: asumsikan benar untuk $n=k$, yaitu $\\sum_{i=1}^k (2i-1) = k^2$.\n3. Langkah induksi ($n=k+1$): $\\sum_{i=1}^{k+1}(2i-1) = k^2 + (2k+1) = (k+1)^2$. Terbukti.",
-          "number": 2
-        },
-        {
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Fungsi",
-          "prompt": "Misalkan $f: \\mathbb{Z} \\to \\mathbb{Z}$ didefinisikan oleh $f(x) = 2x + 1$. Sifat apakah yang dimiliki fungsi $f$?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Injektif (satu-ke-satu), tetapi tidak surjektif",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Surjektif (pada), tetapi tidak injektif",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Bijektif (injektif dan surjektif)",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Bukan injektif maupun surjektif",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Jika $2a+1 = 2b+1$ maka $a=b$ (injektif). Namun tidak ada $x \\in \\mathbb{Z}$ sehingga $2x+1 = 2$ (bilangan genap tidak tercapai), sehingga tidak surjektif.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -2173,7 +1763,6 @@
       "source_url": "https://drive.google.com/file/d/1SfwCT6PLmyeW2K2cWqchuOHz_ckOVfr6/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Diagram hasse berikut merepresentasikan sebuah poset.\n\nPilih semua yang merupakan elemen minimal dari poset tersebut.\n\na b c d e f Pilih semua yang merupakan elemen maksimal dari poset tersebut.\n\na b c d e f",
           "options": [],
@@ -2188,81 +1777,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Teori Bilangan",
-          "prompt": "Tentukan nilai $7^{100} \\bmod 11$ menggunakan Teorema Kecil Fermat.",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$1$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$7$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$4$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$9$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Karena $11$ prima dan $\\gcd(7, 11) = 1$, menurut Teorema Kecil Fermat $7^{10} \\equiv 1 \\pmod{11}$. Maka $7^{100} = (7^{10})^{10} \\equiv 1^{10} = 1 \\pmod{11}$.",
-          "number": 1
-        },
-        {
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Teori Bilangan",
-          "prompt": "Hitung nilai $\\gcd(252, 198)$ menggunakan Algoritma Euclidean.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "18",
-          "explanation": "$252 = 1\\cdot 198 + 54$; $198 = 3\\cdot 54 + 36$; $54 = 1\\cdot 36 + 18$; $36 = 2\\cdot 18 + 0$. Jadi $\\gcd(252, 198) = 18$.",
-          "number": 2
-        },
-        {
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Graf & Pohon",
-          "prompt": "Suatu graf sederhana tak berarah $G$ memiliki $n = 10$ simpul dan merupakan sebuah pohon (tree). Berapakah jumlah sisi (edge) pada graf $G$?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$9$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$10$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$11$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$45$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Setiap pohon dengan $n$ simpul selalu memiliki tepat $n - 1$ sisi, sehingga $10 - 1 = 9$ sisi.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -2275,7 +1789,6 @@
       "source_url": "https://drive.google.com/file/d/1SfwCT6PLmyeW2K2cWqchuOHz_ckOVfr6/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Untuk menentukan sifat prima dari bilangan 487 menggunakan metode Trial Division, terdapat paling banyak 8 kali pengecekan hasil pembagian dengan bilangan prima yang perlu dilakukan.\n\nCatatan: jawab dengan bilangan bulat",
           "options": [],
@@ -2360,19 +1873,6 @@
               "text": "[10] Draw the representation digraph of X−1 ∘Y−1. Answer: X−1 = {(1,3), (2,5)}, Y−1 = {(3,1), (5,2)} X−1 ∘Y−1 = {(3,3), (5,5)}"
             }
           ],
-=======
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "MEDIUM",
-          "topic": "Relasi Rekurensi",
-          "prompt": "Tentukan solusi umum relasi rekurensi $a_n = 5a_{n-1} - 6a_{n-2}$ dengan akar karakteristik $r_1 < r_2$. Berapakah nilai $r_1 + r_2$?",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "5",
-          "explanation": "Persamaan karakteristik: $r^2 - 5r + 6 = 0 \\implies (r-2)(r-3) = 0$. Akar-akarnya $r_1 = 2$ dan $r_2 = 3$, sehingga $r_1 + r_2 = 5$.",
-          "number": 1
-        },
-        {
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "MCQ",
           "difficulty": "EASY",
           "topic": "Relasi",
@@ -2400,7 +1900,6 @@
               "is_correct": false
             }
           ],
-<<<<<<< HEAD
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": ""
@@ -3047,22 +2546,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "answer_key": "A",
-          "explanation": "Relasi ekuivalensi harus refleksif, simetris, dan transitif. (Jika antisimetris, maka disebut partial order / poset).",
-          "number": 2
-        },
-        {
-          "question_type": "ESSAY",
-          "difficulty": "MEDIUM",
-          "topic": "Graf Planar & Euler",
-          "prompt": "Sebuah graf terhubung planar sederhana memiliki 8 simpul dan 13 sisi. Gunakan rumus Euler $v - e + f = 2$ untuk menentukan jumlah wilayah (face) pada representasi planarnya, lalu jelaskan syarat graf agar memiliki sirkuit Euler.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Jumlah wilayah $f = 7$. Syarat sirkuit Euler: graf terhubung dan setiap simpul berderajat genap.",
-          "explanation": "Dari $v - e + f = 2$: $8 - 13 + f = 2 \\implies f = 7$. Suatu graf terhubung memiliki sirkuit Euler jika dan hanya jika seluruh simpulnya memiliki derajat genap.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -3171,7 +2654,6 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "Fungsi rec_search pada kode berikut digunakan untuk mengecek apakah target (bertipe int) muncul dalam suatu list of int.\n\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 def rec_search(lst, target):\n\nif len(lst) == 0:\n\nreturn False elif lst[0] == target:\n\nreturn True or False else:\n\nreturn rec_search(lst[1:len(lst)], target) # contoh penggunaan yang diharapkan my_list = [4, 2, 7, 1, 9] target = 7 print(rec_search(my_list, 7)) # True print(rec_search(my_list, 3)) # False Apakah kode berikut mengandung bug (yang menyebabkan logic error)? Jika ya, di baris mana?\n\na. Baris ke-6\n\nb. Baris ke-5\n\nc. Baris ke-8\n\nd. Tidak terdapat bug",
           "options": [],
@@ -3416,13 +2898,6 @@
         {
           "number": 11,
           "prompt": "Which expresion evaluates to true?",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "OOP Dasar",
-          "prompt": "Dalam Pemrograman Berorientasi Objek (OOP) di Python, method khusus yang otomatis dipanggil saat objek baru dibuat dari sebuah class adalah...",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -3445,7 +2920,6 @@
               "is_correct": false
             }
           ],
-<<<<<<< HEAD
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": "C and D"
@@ -4094,11 +3568,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "answer_key": "A",
-          "explanation": "`__init__` adalah initializer/constructor yang otomatis dipanggil untuk menginisialisasi atribut saat instansiasi class.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         },
         {
           "question_type": "ESSAY",
@@ -4356,7 +3825,6 @@
       "source_url": "https://drive.google.com/file/d/1v4bt3C3FZBWa6sWvZRu4kTDzQUHnqZMm/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Dua buah JK Flip-flop dirangkai membangun counter dengan urutan Q Q sesuai State Diagram berikut.\n\nLengkapilah Excitation Table dan K-Map untuk input flip-flop berikut ini.\n\nCurrent State Next State\n\nInput FF\n\nInput FF Q Q Q Q J K J K 00 01 10 11 K-Map JA Q ' Q Q ' Q \\(J = K\\)-Map KA Q ' Q Q ' Q \\(K = K\\)-Map J Q ' Q Q ' Q \\(J = K\\)-Map K Q ' Q QA' QA K = Home My courses PROG. IK REGULAR REG - Gasal 2022/2023 [Reg] PSD Kelas A,B,C - 2022-Gasal UAS Ujian Akhir Semester (UAS) Bagian A - Selasa, 20 D...\n\nA B A B A B A B A A B B 01 0 X 1 X 11 1 X X 0 00 X 1 0 X 10 X 0 X 1 B B A 0 1 A X X A QA+QB B B A X X A 1 0 A QA'+QB' B B B A 1 X A 0 X B QA' B B B X 0 X 1 B QA",
           "options": [],
@@ -5165,60 +4633,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": "sh"
-=======
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Rangkaian Kombinasional",
-          "prompt": "Berapakah jumlah baris pada tabel kebenaran (truth table) untuk rangkaian kombinasional dengan 4 variabel input?",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "16",
-          "explanation": "Dengan $n = 4$ input biner, jumlah kombinasi input adalah $2^4 = 16$.",
-          "number": 1
-        },
-        {
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Komponen MSI",
-          "prompt": "Apa fungsi utama dari rangkaian *Multiplexer (MUX) 4-to-1*?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Memilih 1 dari 4 sinyal input untuk diteruskan ke 1 output berdasarkan 2 bit selector",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Menjumlahkan 4 bilangan biner secara paralel",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Menyimpan 4 bit data pada setiap tepi clock",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Mengubah 2 bit input menjadi 4 jalur output aktif-tinggi",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "MUX 4-to-1 memiliki 4 jalur data input, 2 jalur select ($\\log_2 4 = 2$), dan 1 jalur output.",
-          "number": 2
-        },
-        {
-          "question_type": "ESSAY",
-          "difficulty": "MEDIUM",
-          "topic": "Rangkaian Sekuensial & FSM",
-          "prompt": "Jelaskan perbedaan antara rangkaian kombinasional (combinational circuit) dan rangkaian sekuensial (sequential circuit), serta perbedaan antara *Mealy machine* dan *Moore machine*.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Kombinasional hanya bergantung input saat ini; sekuensial bergantung input dan state sebelumnya (memiliki elemen memori/flip-flop).",
-          "explanation": "Pada Moore machine, output hanya bergantung pada state saat ini. Pada Mealy machine, output bergantung pada state saat ini sekaligus input saat ini, sehingga biasanya membutuhkan jumlah state lebih sedikit.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -5231,7 +4645,6 @@
       "source_url": "https://drive.google.com/file/d/1tiq-5KaJuG8GNgkHTl-24kqp6Lq5_d7U/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Perhatikan potongan program dibawah ini. Nilai Loop : 0x 1800000 Jawaban dalam hexa decimal 7 digit.\n\nKonversi menjadi bilangan hexa decimal ikuti cara dibawah ini, sebagai contoh:\n\nBilangan biner 26 bit: 10 0000 0000 0000 0000 0000 0001 => menjadi biner 28 bit: 0010 0000 0000 0000 0000 0000 0001 => kemudian menjadi bilangan hexadecimal: 0x2000001",
           "options": [],
@@ -5364,13 +4777,6 @@
         {
           "number": 6,
           "prompt": "Tentang Status register. Instruksi berikut tidak mengubah status register (boleh pilih lebih dari satu):",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Arsitektur MIPS",
-          "prompt": "Pada arsitektur MIPS 32-bit, register mana yang secara konvensi menyimpan alamat kembali (return address) setelah instruksi `jal` dieksekusi?",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -5404,7 +4810,6 @@
           "prompt": "Jika sebuah prosesor memiliki clock rate $2\\text{ GHz}$, berapakah durasi 1 siklus clock (clock period) dalam satuan nanodetik (ns)? (tulis angkanya saja)",
           "latex_expression": "",
           "options": [],
-<<<<<<< HEAD
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
@@ -5479,11 +4884,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "answer_key": "0.5",
-          "explanation": "$T = \\frac{1}{f} = \\frac{1}{2 \\times 10^9\\text{ Hz}} = 0.5 \\times 10^{-9}\\text{ s} = 0.5\\text{ ns}$.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -5496,14 +4896,10 @@
       "source_url": "https://drive.google.com/file/d/1fUpBjXf6UjEZUa_isSDn7pQMrmSJffVX/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "(75.19%) Data disimpan di program memory dengan dua directive berikut:\n\n.org $0261 .dw $2E1F Register yang berkaitan sudah diinisialisasi secara benar untuk instruksi yang akan dijalankan, selanjutnya dijalankan instruksi berikut untuk membaca memory dan menyimpannya ke dalam r4:\n\nLPM r4, Z Jawablah pertanyaan dibawah. Saat pembacaan:\n\nAlamat low byte $ 61 diletakkan di : r 30 (dalam desimal) Alamat high byte $ 02 diletakkan di : r 31 (dalam desimal) Setelah instruksi dijalankan:\n\nIsi register \\(r^{4} = 0x 2E1F\\)",
           "options": [],
           "question_type": "ESSAY",
-=======
-          "question_type": "MCQ",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "difficulty": "MEDIUM",
           "topic": "Pipelining",
           "prompt": "Hazard pada pipeline prosesor yang terjadi ketika sebuah instruksi membutuhkan hasil register yang belum selesai ditulis oleh instruksi sebelumnya disebut...",
@@ -5605,7 +5001,6 @@
           "prompt": "Berapakah hasil perkalian titik (dot product) dari vektor $\\mathbf{u} = (2, -1, 3)$ dan $\\mathbf{v} = (4, 5, 1)$?",
           "latex_expression": "",
           "options": [],
-<<<<<<< HEAD
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
@@ -5617,17 +5012,11 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "answer_key": "6",
-          "explanation": "$\\mathbf{u} \\cdot \\mathbf{v} = (2)(4) + (-1)(5) + (3)(1) = 8 - 5 + 3 = 6$.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
     {
       "course_code": "CSGE602012",
-<<<<<<< HEAD
       "exam_type": "UTS",
       "year": 2023,
       "semester": "ODD",
@@ -5637,20 +5026,6 @@
         {
           "number": 1,
           "prompt": "Berdasarkan kumpulan himpunan dalam \\(\\mathbb{R}^{n}\\) dibawah ini, tentukan himpunan yang tidak bebas linier (linear dependence)",
-=======
-      "exam_type": "UAS",
-      "year": 2025,
-      "semester": "ODD",
-      "title": "Latihan Terkurasi UAS Aljabar Linear (2025)",
-      "source_url": "https://drive.google.com/file/d/1EoaY_yE2MHHNJxcQe-rrLJDSFZbtjhrQ/view",
-      "questions": [
-        {
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Matriks Invertible",
-          "prompt": "Suatu matriks persegi $A$ berukuran $n \\times n$ bersifat dapat dibalik (invertible) jika dan hanya jika...",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -5673,7 +5048,6 @@
               "is_correct": false
             }
           ],
-<<<<<<< HEAD
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": ""
@@ -8426,25 +7800,12 @@
         {
           "number": 3,
           "prompt": "Justifikasi bahwa q(x) yang anda pilih memang memenuhi.\n\n(4 poin)",
-=======
-          "answer_key": "A",
-          "explanation": "Berdasarkan Teorema Matriks Invertible, $A$ invertible $\\iff \\det(A) \\ne 0 \\iff \\text{rank}(A) = n$.",
-          "number": 1
-        },
-        {
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "MEDIUM",
-          "topic": "Nilai Eigen & Vektor Eigen",
-          "prompt": "Tentukan jumlah semua nilai eigen (eigenvalues) dari matriks $B = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$.",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [],
           "answer_key": "7",
           "explanation": "Jumlah nilai eigen suatu matriks selalu sama dengan trace-nya: $\\text{tr}(B) = 4 + 3 = 7$.",
           "number": 2
         },
         {
-<<<<<<< HEAD
           "number": 4,
           "prompt": "Himpunan-himpunan \\(A = 1\\) + 2x, x −\\(x_{2}\\), x dan B = (1, −1, 0), (0, 1, −1), (−1, 0, 1) berturut-turut merupakan basis terurut dari \\(P_{2}\\) dan \\(\\mathbb{R}^{3}\\). Misalkan T : \\(P_{2}\\) →\\(\\mathbb{R}^{3}\\) merupakan suatu transfromasi linear dengan matriks penyajian terhadap basis A dan B adalah [T]B,\\(A = 1\\) 1 1 1 2 1 1 1 2 (a) Tentukan T(1 + 2x + \\(3 \\times 2\\)).\n\n1 (5 poin) (b) Cari suatu basis C bagi \\(P_{2}\\) sehingga matriks penyajian T terhadap basis C dan B adalah [T]B,\\(C = 1\\) 0 0 0 2 0 0 0 3 (5 poin) 2",
           "options": [],
@@ -8661,17 +8022,6 @@
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "ESSAY",
-          "difficulty": "HARD",
-          "topic": "Diagonalisasi & Nilai Eigen",
-          "prompt": "Tentukan nilai eigen dan salah satu vektor eigen dari matriks $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$, lalu jelaskan mengapa matriks tersebut dapat didiagonalisasi secara ortogonal.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Nilai eigen $\\lambda_1 = 3$ (vektor eigen $(1, 1)^T$) dan $\\lambda_2 = 1$ (vektor eigen $(1, -1)^T$).",
-          "explanation": "Persamaan karakteristik: $(2-\\lambda)^2 - 1 = 0 \\implies \\lambda = 3$ atau $\\lambda = 1$. Karena $A$ adalah matriks simetris real ($A = A^T$), menurut Teorema Spektral $A$ pasti dapat didiagonalisasi secara ortogonal.",
-          "number": 3
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -8684,7 +8034,6 @@
       "source_url": "https://drive.google.com/file/d/1PvkxZL27vUXaOG6B5pphUxFju0xuqffA/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "4 1 3 3 1 2 2 1 2 2 1 1 1 1 1 1 1 1 4 4 1 3 3 1 2 2 1 2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 A P A K P A P A K P A P A K P A P A K P A P A K P A P A K P K P K A P K A P A P A K P A P A K P A P A K P A P A K P A P A K P A P A K P K P K A P K A P K A P i i i i i\n\nc. [6] Jika Anda sudah mencoba mencari ponsel Anda di keempat tempat dan tidak menemukannya, di tempat manakah kemungkinan besar ponsel Anda hilang?\n\nCanteen. 1/\n\n- Area in is y probabilit l conditiona biggest The 15 .0\n\n5.0 ) 25 .0 (\n\n3.0\n\n5.0 ) ( ) | ( ) ( ) ( ) | ( ) | (\n\n2.0\n\n5.0 ) 25 .0 (\n\n4.0\n\n5.0 ) ( ) | ( ) ( ) ( ) | ( ) | (\n\n3.0\n\n5.0 ) 25 .0 (\n\n6.0\n\n5.0 ) ( ) | ( ) ( ) ( ) | ( ) | ( 35 .0\n\n5.0 ) 25 .0 (\n\n7.0\n\n5.0 ) ( ) | ( ) ( ) ( ) | ( ) | ( :\n\nplaces each for y probabilit l Conditiona\n\n5.0 ) 25 .0 (\n\n3.0 ) 25 .0 (\n\n4.0 ) 25 .0 (\n\n6.0 ) 25 .0 (\n\n7.0 ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( ) | ( ) ( i j for 1 ) | ( since ), ( ) | ( ) ( ) | ( ) | ( ) | ( ) | ( ) ( ) | ( ) ( :\n\nthen , given t independen lly conditiona are 1,2,3,4 i for Since ) ( ) ( ) | ( :\n\nAnswer 1,2,3,4 i for ) | ( :",
           "options": [],
@@ -8717,38 +8066,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": "31"
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Peluang Dasar",
-          "prompt": "Dua dadu seimbang dilempar bersamaan. Berapakah peluang munculnya jumlah mata dadu sama dengan 7?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$\\frac{1}{6}$",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$\\frac{1}{12}$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$\\frac{7}{36}$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$\\frac{5}{36}$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Pasangan yang berjumlah 7 ada 6: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ dari 36 kemungkinan, sehingga $P = \\frac{6}{36} = \\frac{1}{6}$.",
-          "number": 1
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         },
         {
           "question_type": "SHORT_ANSWER",
@@ -8757,7 +8074,6 @@
           "prompt": "Jika peubah acak $X \\sim \\text{Binomial}(n=10, p=0.4)$, berapakah nilai ekspektasi $E[X]$?",
           "latex_expression": "",
           "options": [],
-<<<<<<< HEAD
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": "2,3"
@@ -8963,18 +8279,12 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": "0.479"
-=======
-          "answer_key": "4",
-          "explanation": "Untuk distribusi Binomial, $E[X] = n \\cdot p = 10 \\times 0.4 = 4$.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
     {
       "course_code": "CSGE602013",
       "exam_type": "UAS",
-<<<<<<< HEAD
       "year": 2022,
       "semester": "EVEN",
       "title": "UAS 2022-2023 SP",
@@ -9283,15 +8593,11 @@
       "course_code": "CSGE602013",
       "exam_type": "UAS",
       "year": 2022,
-=======
-      "year": 2025,
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
       "semester": "ODD",
       "title": "Latihan Terkurasi UAS Statistika dan Probabilitas (2025)",
       "source_url": "https://drive.google.com/file/d/1HEAj8XdoCAza0GpZKePPb64KkURbAvMP/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Ujian bersifat “open notes”, mahasiswa diperbolehkan membuka catatan berupa satu lembar kertas A4 (bolak-balik).\n\nCatatan harus ditulis tangan, tidak boleh berupa foto copy.",
           "options": [],
@@ -12298,8 +11604,6 @@
               "text": "□flex2=254, flex1=127"
             }
           ],
-=======
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "topic": "Peluang Bersyarat & Independensi",
@@ -12540,7 +11844,6 @@
               "is_correct": false
             }
           ],
-<<<<<<< HEAD
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": ""
@@ -12918,11 +12221,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": "32, 4, 90, 78, 10, 19, 6, 33, 43, 48, 3, 70 32, 4, 90, 78, 3, 19, 6, 33, 43, 48, 10, 70 32, 4, 90, 33, 3, 19, 6, 78, 43, 48, 10, 70 32, 4, 6, 33, 3, 19, 90, 78, 43, 48, 10, 70 32, 3, 6, 33, 4, 19, 90, 78, 43, 48, 10, 70 3, 4, 6, 33, 10, 19, 90, 78, 43, 48, 32, 70"
-=======
-          "answer_key": "A",
-          "explanation": "Merge Sort selalu $O(n \\log n)$ di semua kasus dan mempertahankan urutan relatif elemen bernilai sama (stable).",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -12935,7 +12233,6 @@
       "source_url": "https://drive.google.com/file/d/10YtH_rF59Pr99aCzdOcwHyWYfYDinH6f/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Berikut ini terdapat empat binary tree \\(T_{1}\\), \\(T_{2}\\), \\(T_{3}\\) dan \\(T_{4}\\). Jika dikaitkan dengan AVL tree, manakah pernyataan yang PALING TEPAT?\n\n\\(T_{1}\\) \\(T_{3}\\) \\(T_{2}\\) \\(T_{4}\\)",
           "options": [
@@ -17094,13 +16391,6 @@
         {
           "number": 14,
           "prompt": "(6 poin) Diberikan sebuah hash table berukuran 13 dengan hash function sebagai berikut:\n\n\\(H(x) = x mod 13, x\\) adalah key dari data masukan. Gunakan quadratic probing untuk operasi insertion data berikut ini, dengan urutan insertion:\n\n16, 20, 55, 42, 3 Tuliskan hasil akhir setelah seluruh data selesai dimasukkan ke hash table.\n\nJawab:\n\nIndeks Data 0 1 2 3 4 5 6 7 8 9 10 11 12 Nama Kelas NPM No. Meja 11",
-=======
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Stack & Queue",
-          "prompt": "Struktur data linear yang menerapkan prinsip LIFO (Last In, First Out) adalah...",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [],
           "answer_key": "Stack",
           "explanation": "Stack mendukung operasi `push` dan `pop` dari ujung yang sama (top), sehingga elemen terakhir masuk adalah yang pertama keluar.",
@@ -17192,7 +16482,6 @@
       "source_url": "https://drive.google.com/file/d/18gyquelaulfBWWwQe954lZD8En5FJg9k/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "CPMK 1 & 2 [10 poin] Lakukan pemetaan diagram EER berikut ke dalam model relasional. Jawaban dituliskan pada tabel yang telah disediakan. Silakan tambahkan baris pada tabel tersebut jika diperlukan.\n\nContoh cara pengisian tabel:\n\nDiberikan tiga relasi X, Y, dan Z sebagai berikut:\n\n- X(\\(x_{1}\\), \\(x_{2}\\))\n\n- Y(\\(x_{1}\\), \\(y_{1}\\), \\(y_{2}\\), \\(z_{1}\\)) di mana \\(x_{1}\\) merupakan foreign key ke kolom \\(x_{1}\\) pada table X dan \\(z_{1}\\) adalah foreign key ke kolom \\(z_{1}\\) pada table Z\n\n- Z(\\(z_{1}\\)) Kemudian isi konten tabel seperti contoh berikut:\n\nRelasi Primary Key (PK) Foreign Key (FK) Kolom lainnya selain PK and FK X \\(x_{1}\\) \\(x_{2}\\) Y (\\(x_{1}\\),\\(y_{1}\\)) x1->X(\\(x_{1}\\)) z1->Z(\\(z_{1}\\)) \\(y_{2}\\) Z \\(z_{1}\\) Tabel jawaban:\n\nRelasi Primary Key (PK) Foreign Key (FK) Kolom lainnya selain PK dan FK HAS (Username, Id) Username- >CELEBRGAM(Username) Id->CATEGORY(Id) Price CATEGORY Id Name ENDORSMENT Id Cid->CATEGORY(Id) Cusername- >CELEBRGAM(Username) DueDate, ReqDate, ContentURL\n\nStoreName, Susername- >STORE(StoreName, Username) REVIEW (Id, Datetime) Id->ENDORSMENT(Id) Rating, Text USER Username Fullname, Password, Address CELEBGRAM Username Username- >USER(Username) VerifiedBadgeStatus, NumFollower, AccountName CUSTOMER Username Username- >USER(Username) STORE (Username, StoreName) Username- >CUSTOMER(Username) SocialMedia (Username, StoreName, PlatformName, AccountName, URL) Username, StoreName -> STORE(Username, StoreName)",
           "options": [],
@@ -20910,8 +20199,6 @@
               "text": "B(b1)"
             }
           ],
-=======
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "MCQ",
           "difficulty": "EASY",
           "topic": "Transaksi & ACID",
@@ -21135,7 +20422,6 @@
       "source_url": "https://drive.google.com/file/d/1hO5vXWyaP2hw5PxhOWIO3e9hvR3paDtO/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Diketahui t-virus menyebabkan peningkatan agresivitas pada 90% pasien yang terinfeksi. Probabilitas seseorang terinfeksi t-virus adalah 1%. Lebih lanjut lagi, probabilitas peningkatan agresivitas bagi yang tidak terinfeksi t-virus hanyalah 5%. Jika Tuan X menunjukkan peningkatan agresivitas, berapakah probabilitas bahwa ia memiliki t-virus, yakni P(t-virus|increased-aggression)? Harap berikan jawaban dalam format desimal yang dipisahkan oleh simbol titik (misalnya,\n\n0.0001). Petunjuk: Selain teorema Bayes, Hukum Probabilitas Total (Law of Total Probability) juga dapat berguna dalam proses mendapatkan jawaban akhir.\n\nJawaban: 0.15385",
           "options": [],
@@ -21260,13 +20546,6 @@
         {
           "number": 5,
           "prompt": "Diterapkan sebuah metode data sampling METODE A pada imbalanced dataset sehingga menghasilkan visualisasi berikut ini:\n\nManakah di antara pernyataan berikut yang tidak tepat terkait dengan METODE A?",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Supervised Learning",
-          "prompt": "Fungsi aktivasi yang memetakan output linear $z = \\mathbf{w}^T\\mathbf{x} + b$ ke rentang probabilitas $(0, 1)$ pada **Logistic Regression** adalah...",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -21665,7 +20944,6 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 2,
           "prompt": "Berapakah probabilitas menemukan score di antara 43-51?",
           "options": [
@@ -22012,23 +21290,11 @@
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Uji-t",
-          "prompt": "Uji parametrik yang tepat untuk membandingkan rata-rata nilai dari *dua kelompok sampel yang saling berpasangan* (misalnya skor pre-test dan post-test mahasiswa yang sama) adalah...",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Paired t-test",
-          "explanation": "Paired-samples t-test (uji-t berpasangan) membandingkan selisih rata-rata pada subjek yang sama di dua kondisi berbeda.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
     {
       "course_code": "CSIE602010",
-<<<<<<< HEAD
       "exam_type": "UTS",
       "year": 2024,
       "semester": "ODD",
@@ -22461,56 +21727,6 @@
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "answer_key": ""
-=======
-      "exam_type": "UAS",
-      "year": 2025,
-      "semester": "ODD",
-      "title": "Latihan Terkurasi UAS Pengantar Statistika (2025)",
-      "source_url": "https://drive.google.com/file/d/1w7Lfdj_j-94Nj5zC1PnranLlvmvlYbUe/view",
-      "questions": [
-        {
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Korelasi & Regresi",
-          "prompt": "Nilai koefisien korelasi Pearson $r = -0.85$ menunjukkan bahwa antara dua variabel numerik terdapat...",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Hubungan linear negatif yang kuat",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Hubungan linear positif yang lemah",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Tidak ada hubungan sama sekali",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Hubungan sebab-akibat mutlak",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Tanda negatif menunjukkan arah berlawanan dan $|r| = 0.85$ dekat dengan $1$ yang menandakan korelasi linear kuat.",
-          "number": 1
-        },
-        {
-          "question_type": "ESSAY",
-          "difficulty": "MEDIUM",
-          "topic": "Uji Hipotesis",
-          "prompt": "Jelaskan perbedaan antara **Error Tipe I ($\\alpha$)** dan **Error Tipe II ($\\beta$)** dalam pengujian hipotesis beserta contohnya pada uji efektivitas metode belajar baru.",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Error Tipe I = menolak $H_0$ padahal $H_0$ benar (false positive); Error Tipe II = gagal menolak $H_0$ padahal $H_0$ salah (false negative).",
-          "explanation": "Contoh: $H_0$ menyatakan metode belajar baru tidak meningkatkan nilai. Error Tipe I terjadi jika kita menyimpulkan metode efektif padahal sebenarnya tidak; Error Tipe II terjadi jika kita menyimpulkan tidak efektif padahal sebenarnya efektif.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -22569,7 +21785,6 @@
     },
     {
       "course_code": "CSIE602023",
-<<<<<<< HEAD
       "exam_type": "UTS",
       "year": 2022,
       "semester": "EVEN",
@@ -24059,16 +23274,11 @@
       "course_code": "CSIE602023",
       "exam_type": "UTS",
       "year": 2020,
-=======
-      "exam_type": "UAS",
-      "year": 2025,
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
       "semester": "ODD",
       "title": "Latihan Terkurasi UAS Sistem Interaksi (Sister) (2025)",
       "source_url": "https://drive.google.com/file/d/15yzHbGHlDixtWxMiGaPpAjWBajZo2EfD/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Jawablah pertanyaan dengan tepat, jelas, dan terstruktur",
           "options": [],
@@ -24136,40 +23346,6 @@
           "number": 9,
           "prompt": "Diberikan screenshots halaman aplikasi “Sistem Pendeteksi Plagiarisme Fasilkom UI”. Sistem ini digunakan oleh Sekretariat Akademik untuk memeriksa kemiripan dokumen tugas akhir mahasiswa.\n\nSecara umum, dua fitur utama yang disediakan sistem adalah:\n\n- Memeriksa kemiripan antara dokumen yang diunggah dengan dokumen yang tersedia di basisdata UI, atau kemiripan antara dua dokumen yang diunggah user\n\n- Melihat hasil deteksi plagiarisme Gambar 1. Halaman “Home” setelah user login\n\nGambar 2. User menu Gambar 3. Halaman “Unggah Dokumen”\n\nGambar 4. Halaman “Dokumen Saya” Gambar 5. Halaman “Hasil Tes Plagiarime” dari dua dokumen yang diunggah user\n\nGambar 6. Ilustrasi umum alur interaksi antara user dengan sistem ketika user melakukan pengecekan plagiarisme dua dokumen Sebagai interaction designer, Anda diminta untuk memperbaiki antarmuka dari aplikasi di atas.\n\na. Tuliskan minimal 2 usulan desain perbaikan antarmuka yang berkaitan dengan fitur utama dari aplikasi ini. Usulan yang diberikan harus sesuai dengan Shneiderman's 8 Golden Rules of Interface Design.\nb. Berikan ilustrasi berupa sketsa rancangan antarmuka terbaru yang Anda usulkan. Selamat mengerjakan 😊",
           "options": [],
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Prototyping",
-          "prompt": "Manakah keunggulan utama **Low-Fidelity Prototyping** (seperti paper prototype atau wireframe) pada tahap awal desain antarmuka?",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "Cepat, murah, dan mudah diubah untuk mengeksplorasi berbagai alternatif konsep",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "Langsung siap dideploy ke server produksi",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "Mengukur performa query database secara akurat",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "Tidak memerlukan feedback dari pengguna",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "Low-fidelity prototype mendorong kritik jujur terhadap alur interaksi sebelum tim menghabiskan banyak biaya pada visual detail atau kode.",
-          "number": 1
-        },
-        {
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "topic": "Evaluasi Desain Interaksi",
@@ -24399,7 +23575,6 @@
       "exam_type": "UTS",
       "year": 2025,
       "semester": "ODD",
-<<<<<<< HEAD
       "title": "UAS (Jumat 19 Desember 2025, Pk_ 13.30)_ Attempt review",
       "source_url": "https://drive.google.com/file/d/1F-tncfd1nTv2VUnkSXPSLrBqCGL2nKJR/view",
       "questions": [
@@ -26774,9 +25949,6 @@
       "year": 2024,
       "semester": "EVEN",
       "title": "Quiz 4_ Attempt review",
-=======
-      "title": "Latihan Terkurasi UTS Pengantar Keamanan Perangkat Lunak (PKPL) (2025)",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
       "source_url": "https://drive.google.com/file/d/1kMZA7JxH0C-L1zICrA6kPjwRYkxC9qM0/view",
       "questions": [
         {
@@ -26886,7 +26058,6 @@
       "source_url": "https://drive.google.com/file/d/18FuV_xJ0BRjaw0EbxN_vvVQA14b9Ae-p/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "(80%) a. Proyek \\(I^{T}\\) memiliki jangka waktu yang terbatas, sedangkan aktivitas operasional \\(I^{T}\\) dilakukan secara terus-menerus\n\nb. Proyek \\(I^{T}\\) melibatkan bisnis dan organisasi, sedangkan operasional \\(I^{T}\\) fokus di bagian teknologi saja\n\nc. Pendanaan proyek \\(I^{T}\\) bersifat discretionary cost, sedangkan pendanaan operational \\(I^{T}\\) bersifat nondiscretionary cost\n\nd. tidak ada pilihan yang tepat Mana saja yang termasuk ke dalam tanggung jawab seorang project manager?\n\na. berkomunikasi dengan pihak-pihak yang terlibat dalam sebuah proyek, baik itu internal maupun eksternal tim\n\nb. mencari dan mengamankan dana untuk keberlangsungan sebuah proyek\n\nc. memastikan setiap fase proyek memiliki kuantitas sumber daya yang sama\n\nd. membuat keputusan strategis mengenai proyek mana saja yang perlu diberhentikan dalam sebuah organisasi Berikut ini adalah pernyataan yang tepat mengenai, manajemen proyek, program, dan portofolio\n\na. Portfolio manager fokus ke keputusan strategis mengenai program dan proyek mana yang perlu dilaksanakan, sedangkan program manager mengatur koordinasi antar proyek yang berkaitan\n\nb. Program manager fokus mengatur sebuah venture project yang terdiri dari berbagai macam growth project, sedangkan project manager mengatur operasional dalam sebuah core project\n\nc. Portfolio manager bertanggung jawab atas pendanaan dan sumber daya dalam sebuah proyek, sedangkan program manager fokus mengatur aktivitas harian proyek\n\nd. Portfolio manager fokus untuk mengatur venture project, sedangkan project manager fokus kepada core project 16/08/25, 21.52 Kuis 1: Attempt review",
           "options": [],
@@ -28229,49 +27400,6 @@
           "question_type": "MCQ",
           "difficulty": "MEDIUM",
           "answer_key": "Risk-seeking"
-=======
-          "question_type": "MCQ",
-          "difficulty": "MEDIUM",
-          "topic": "Earned Value Management",
-          "prompt": "Dalam **Earned Value Management (EVM)**, jika sebuah proyek memiliki $EV = 80$, $PV = 100$, dan $AC = 100$, maka nilai **SPI** dan **CPI** berturut-turut adalah...",
-          "latex_expression": "",
-          "options": [
-            {
-              "label": "A",
-              "text": "$\\text{SPI} = 0.8$ (terlambat) dan $\\text{CPI} = 0.8$ (over budget)",
-              "is_correct": true
-            },
-            {
-              "label": "B",
-              "text": "$\\text{SPI} = 1.25$ dan $\\text{CPI} = 1.25$",
-              "is_correct": false
-            },
-            {
-              "label": "C",
-              "text": "$\\text{SPI} = 0.8$ dan $\\text{CPI} = 1.0$",
-              "is_correct": false
-            },
-            {
-              "label": "D",
-              "text": "$\\text{SPI} = 1.0$ dan $\\text{CPI} = 0.8$",
-              "is_correct": false
-            }
-          ],
-          "answer_key": "A",
-          "explanation": "$\\text{SPI} = EV/PV = 80/100 = 0.8 < 1$ (behind schedule) dan $\\text{CPI} = EV/AC = 80/100 = 0.8 < 1$ (over budget).",
-          "number": 1
-        },
-        {
-          "question_type": "SHORT_ANSWER",
-          "difficulty": "EASY",
-          "topic": "Penjadwalan Proyek (CPM)",
-          "prompt": "Urutan aktivitas terpanjang pada diagram jaringan proyek yang menentukan durasi minimum penyelesaian proyek (dengan total float = 0) disebut...",
-          "latex_expression": "",
-          "options": [],
-          "answer_key": "Critical Path",
-          "explanation": "Keterlambatan pada aktivitas di Critical Path akan langsung menunda tanggal selesai proyek.",
-          "number": 2
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
         }
       ]
     },
@@ -28435,7 +27563,6 @@
       ]
     },
     {
-<<<<<<< HEAD
       "course_code": "CSIE602082",
       "exam_type": "UAS",
       "year": 2021,
@@ -29420,9 +28547,6 @@
     },
     {
       "course_code": "CSIE602082",
-=======
-      "course_code": "CSIE602083",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
       "exam_type": "UTS",
       "year": 2025,
       "semester": "ODD",
@@ -29801,7 +28925,6 @@
       "source_url": "https://drive.google.com/file/d/1Y_AQQoWS7C8ZySkbQVX5w5bMPXRvTcmX/view",
       "questions": [
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Menyimpan pemesanan dan menampilkan total harga Subflows:\n\n\\(S^{-1}\\): Mengunggah foto resep dokter Pelanggan System S1-1.\n\nMemilih obat dengan resep dokter S1-2. Menampilkan halaman submisi foto resep dokter S1-3.\n\nMengunggah foto resep dokter S1-4. Menyimpan foto resep dokter S1-5.\n\nMenyimpan foto resep dokter ke dalam sistem S1-6. Back to normal flow #6 Alternate / Exceptional Flows:\n\n3a. Jika obat yang dicari tidak ditemukan dalam sistem, sistem akan menampilkan pesan kesalahan dan menyarankan pengguna untuk memeriksa kembali atau menghubungi apotek secara langsung.\n\n6a. Jika jumlah obat yang dimasukkan tidak tersedia di sistem, sistem akan memberikan notifikasi stok tidak mencukupi dan meminta pengguna untuk memasukkan jumlah yang lebih rendah.\n\nS1-3a. Foto resep dokter gagal diunggah karena ketidaksesuaian format atau ukuran file, maka sistem memberikan pemberitahuan pengunggahan gagal dilakukan beserta alasannya Gambar 4. Class Diagram untuk Sistem Informasi Apotek Gambar 5. CRC Card untuk Class Obat Front Class Name: Obat ID: 1 Type: concrete, domain Description: Objek yang merepresentasikan produk utama dalam proses bisnis Anafarma, meliputi obat-obatan, suplemen, dan produk kesehatan lainnya.\n\nAssociated Use Case:\n\nUC-02, UC-03, UC-04, UC-06, UC-07 Responsibilities: - Collaborators: - Back Attributes:\n\n- id: UUID\n\n- nama: String\n\n- requiresPrescription: Boolean\n\n- komposisi: String\n\n- jenisSatuan: Int\n\n- dosis: String\n\n- harga: Int\n\n- stok: Int\n\n- tanggalKadaluarsa: Date\n\n- imageUrl: String Relationships:\n\nGeneralization (a-kind-of): - Aggregation (has-parts): KuantitasPesanan Other Associations: Apoteker Berdasarkan studi kasus di atas:",
           "options": [],
@@ -29844,13 +28967,6 @@
         {
           "number": 6,
           "prompt": "Buatlah serangkaian DFD dari sistem, termasuk:\n\na. Context Diagram",
-=======
-          "question_type": "MCQ",
-          "difficulty": "EASY",
-          "topic": "Requirements Engineering",
-          "prompt": "Pernyataan 'Sistem harus mampu merespons pencarian dalam waktu kurang dari 2 detik untuk 1.000 pengguna bersamaan' termasuk jenis kebutuhan...",
-          "latex_expression": "",
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "options": [
             {
               "label": "A",
@@ -29984,12 +29100,9 @@
           "number": 1
         },
         {
-<<<<<<< HEAD
           "number": 1,
           "prompt": "Finish review You are logged in as Muhammad Fachrudin Firdaus - 2206819331 Firdaus (Log out) IBIS-GNP2025 Data retention summary Get the mobile app Sesuai dengan tampilan excel tersebut, maka si formula pada sel B11 adalah =...\n\nAnswer:\n\nB9*F3+B10*F4 Isi formula pada sel B15 adalah... = Answer:\n\nB9*B3+B10*B4 Isi formula pada sel B16 adalah... = Answer:\n\nB9*C3+B10*C4 Isi formula pada sel B17 adalah... = Answer:\n\nB9*D3+B10*D4 Isi formula pada sel B18 adalah... = Answer:\n\nB9*E3+B10*E4 Isi formula pada sel B19 adalah... = Answer:\n\nB9 Isi formula pada sel B20 adalah... = Answer:\n\nB9+B10 Isi formula pada sel B21 adalah... = Answer:\n\nB9-1,5*B10 Quiz navigation Finish review 1 2 3 4 5 6 7 8 Clock Server:\n\nMon 9:59:46 Navigation Home Dashboard Site pages My courses PROG. S1 FAK. REGULER PROG. IK REGULAR PROG. SI REGULAR REG [SI] - Genap 2024/2025 [SI Reg] Inteligensi Bisnis (A) Genap 2024/2025 Participants Competencies Grades Topic 17 [25%] Kuis Isian Singkat [SI.Reg] Proyek Pengembangan Sistem Informasi (A,B...\n\n REG [SI] - Genap 2023/2024 REG [SI] - Gasal 2024/2025 REG [SI] - Gasal 2023/2024 LAIN-LAIN [Reg] Struktur Data & Algoritma (A) Genap 2022...\n\n [Reg] Statistika & Probabilitas (A,B,C,D,E,F) ... [Reg] Sistem Interaksi (A,B,C,D,E,F) Genap 2022/2023 [Reg/KI] Matematika Diskret 2 (A,B,C,E,F,G,KI) Gen...\n\n [Reg] Dasar-Dasar Pemrograman 2 (F)\n\n- 2022/2023 [Reg] Aljabar Linear (A) Genap 2022/2023 [Reg] Matematika Diskret 1 (A,B,C,D,E,F,G) Gasal 2...\n\n [Reg] Kalkulus 1 (A,B,C,D,E,F,G) Gasal 2022/2023 [Reg] Dasar-Dasar Pemrogr",
           "options": [],
-=======
->>>>>>> 969d7256fc017001c1974fed62ad32c0a54fa5bb
           "question_type": "ESSAY",
           "difficulty": "MEDIUM",
           "topic": "Strategi Retensi CRM",
