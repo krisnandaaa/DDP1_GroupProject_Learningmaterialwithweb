@@ -257,3 +257,12 @@ class QuestionBankPermissionsAndPDFTests(TestCase):
         self.assertEqual(len(result.questions), 1)
         self.assertIn('determinan matriks identitas', result.questions[0]['prompt'])
         self.assertNotIn('Hal. 1 dari 1', result.questions[0]['prompt'])
+
+    def test_pacil_question_bank_seed_json_is_valid_and_loadable(self):
+        import json
+        from question_bank.seed_service import SEED_FILE
+
+        self.assertTrue(SEED_FILE.exists())
+        payload = json.loads(SEED_FILE.read_text(encoding='utf-8'))
+        self.assertGreater(len(payload.get('courses', [])), 0)
+        self.assertGreater(len(payload.get('collections', [])), 0)

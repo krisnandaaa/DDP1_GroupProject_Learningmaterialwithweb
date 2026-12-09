@@ -23,8 +23,14 @@ def _ensure_vercel_ephemeral_sqlite() -> None:
     if db_cfg.get('ENGINE') != 'django.db.backends.sqlite3':
         return
     db_path = Path(db_cfg.get('NAME', ''))
-    if not db_path.exists():
+    if not db_path.exists() or db_path.stat().st_size == 0:
         call_command('migrate', interactive=False, verbosity=0)
+
+    from courses.models import Course
+    from question_bank.seed_service import seed_pacil_question_bank
+
+    if not Course.objects.exists():
+        seed_pacil_question_bank(force=False)
 
     from accounts.bootstrap import ensure_admin_from_env
 
