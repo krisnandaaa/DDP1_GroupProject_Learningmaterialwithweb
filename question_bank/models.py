@@ -8,6 +8,11 @@ from courses.models import Course
 protected_pdf_storage = FileSystemStorage(location=settings.PROTECTED_MEDIA_ROOT)
 
 
+def get_protected_pdf_storage():
+    """Return protected storage instance without baking OS-specific paths into migrations."""
+    return protected_pdf_storage
+
+
 class Topic(models.Model):
     """Subject topic within a global course."""
 
@@ -67,7 +72,7 @@ class ExamCollection(models.Model):
     is_published = models.BooleanField(default=False, db_index=True)
     source_pdf = models.FileField(
         upload_to='exam_pdfs/%Y/%m/',
-        storage=protected_pdf_storage,
+        storage=get_protected_pdf_storage,
         null=True,
         blank=True,
     )
